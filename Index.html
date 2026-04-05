@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neo-Soul Harmony — Fingerprint Reference</title>
+<!-- FIX 3: Suppress Tone.js console banner before it loads -->
+<script>
+  const _origLog = console.log;
+  console.log = function(...args) {
+    const msg = args.join(' ');
+    if (msg.includes('Tone.js') || msg.includes('%c')) return;
+    _origLog.apply(console, args);
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script>
+  // Restore console after Tone.js has loaded
+  console.log = _origLog;
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+–bg: #0e0d0b;
+–bg2: #161410;
+–bg3: #1c1914;
+–border: #2a2620;
+–gold: #c9a84c;
+–cream: #f0e8d5;
+–muted: #a09080;
+–muted2: #4a4035;
+–root-c: #4a9eca;
+–core-c: #e07b45;
+–color-c: #6ab87a;
+–ext-c: #9b72c8;
+–red: #d97b2a;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body { background: var(–bg); color: var(–cream); font-family: ‘Space Mono’, monospace; min-height: 100vh; overflow-x: hidden; }
+
+.site-header { padding: 20px 16px 16px; border-bottom: 1px solid var(–border); text-align: center; }
+.eyebrow { font-size: 9px; letter-spacing: 0.3em; color: var(–gold); text-transform: uppercase; margin-bottom: 8px; }
+.site-title { font-family: ‘Playfair Display’, serif; font-size: clamp(22px,6vw,32px); font-weight: 700; color: var(–cream); line-height: 1.1; }
+.site-title em { font-style: italic; color: var(–gold); }
+.site-sub { font-size: 9px; letter-spacing: 0.2em; color: var(–muted); margin-top: 6px; text-transform: uppercase; }
+
+.tab-nav { display: flex; border-bottom: 1px solid var(–border); background: var(–bg2); position: sticky; top: 0; z-index: 100; }
+.tab-btn { flex: 1; padding: 12px 4px; background: none; border: none; color: var(–muted); font-family: ‘Space Mono’, monospace; font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s; }
+.tab-btn.active { color: var(–gold); border-bottom-color: var(–gold); }
+.tab-section { display: none; padding: 16px; }
+.tab-section.active { display: block; }
+
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; background: var(–bg3); border: 1px solid var(–border); border-radius: 6px; padding: 12px; }
+.legend-title { grid-column: 1/-1; font-size: 8px; letter-spacing: 0.2em; color: var(–gold); text-transform: uppercase; margin-bottom: 4px; }
+.leg-row { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(–muted); }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.leg-row b { color: var(–cream); }
+
+.card { background: var(–bg3); border: 1px solid var(–border); border-radius: 8px; padding: 14px 14px 12px; margin-bottom: 12px; position: relative; overflow: hidden; }
+.card-ghost { position: absolute; top: -2px; right: 8px; font-family: ‘Playfair Display’, serif; font-size: 52px; font-weight: 700; color: #232018; line-height: 1; pointer-events: none; user-select: none; }
+.card-tag { font-size: 8px; letter-spacing: 0.2em; color: var(–gold); text-transform: uppercase; margin-bottom: 3px; }
+.card-name { font-family: ‘Playfair Display’, serif; font-size: 20px; font-weight: 700; color: var(–cream); line-height: 1.1; margin-bottom: 2px; }
+.card-mood { font-family: ‘Playfair Display’, serif; font-style: italic; font-size: 11px; color: var(–muted); margin-bottom: 10px; }
+
+.play-btn { display: flex; align-items: center; gap: 6px; background: var(–bg2); border: 1px solid var(–border); border-radius: 4px; padding: 6px 10px; color: var(–gold); font-family: ‘Space Mono’, monospace; font-size: 9px; letter-spacing: 0.1em; cursor: pointer; margin-top: 10px; transition: border-color 0.2s; width: fit-content; }
+.play-btn:hover { border-color: var(–gold); }
+.play-btn.playing { border-color: var(–gold); color: var(–cream); }
+
+.formula { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+.fcell { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
+.frole { font-size: 7px; color: var(–muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.fdot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+.farrow { width: 8px; height: 1px; background: var(–border); flex-shrink: 0; align-self: center; margin-top: 14px; }
+
+.piano-wrap { margin-bottom: 10px; }
+.piano-wrap svg { width: 100%; height: auto; display: block; }
+
+.register-note { display: flex; align-items: flex-start; gap: 6px; padding: 5px 8px; background: var(–bg2); border-left: 2px solid var(–muted2); border-radius: 0 4px 4px 0; margin-bottom: 8px; }
+.reg-lbl { font-size: 8px; color: var(–muted); letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0; padding-top: 1px; }
+.reg-txt { font-size: 9px; color: var(–muted); line-height: 1.5; }
+.guide-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(–bg2); border-radius: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+.guide-lbl { font-size: 8px; color: var(–muted); letter-spacing: 0.1em; text-transform: uppercase; }
+.guide-notes { font-size: 11px; font-weight: 700; color: var(–cream); }
+.guide-function { font-size: 9px; color: var(–gold); margin-left: auto; }
+.example { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.ex-lbl { font-size: 8px; color: var(–muted); }
+.ex-notes { font-size: 12px; font-weight: 700; color: var(–cream); letter-spacing: 0.05em; }
+.ex-chord { font-size: 10px; color: var(–gold); }
+.memory { border-top: 1px solid var(–border); padding-top: 10px; margin-top: 4px; }
+.mem-lbl { font-size: 8px; letter-spacing: 0.15em; color: var(–red); text-transform: uppercase; display: block; margin-bottom: 4px; }
+.mem-txt { font-family: ‘Playfair Display’, serif; font-style: italic; font-size: 12px; color: var(–muted); line-height: 1.5; }
+
+.section-intro { font-size: 11px; color: var(–muted); line-height: 1.6; margin-bottom: 16px; padding: 12px; background: var(–bg3); border: 1px solid var(–border); border-radius: 6px; font-family: ‘Playfair Display’, serif; font-style: italic; }
+.door-card { background: var(–bg3); border: 1px solid var(–border); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.door-num { font-size: 8px; letter-spacing: 0.2em; color: var(–gold); text-transform: uppercase; margin-bottom: 4px; }
+.door-title { font-family: ‘Playfair Display’, serif; font-size: 17px; font-weight: 700; color: var(–cream); margin-bottom: 8px; }
+.door-body { font-size: 10px; color: var(–muted); line-height: 1.7; margin-bottom: 10px; }
+.door-body b { color: var(–cream); }
+.conn-map { background: var(–bg2); border-radius: 6px; padding: 10px; margin-top: 8px; }
+.conn-title { font-size: 8px; letter-spacing: 0.15em; color: var(–gold); text-transform: uppercase; margin-bottom: 8px; }
+.conn-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.conn-chip { padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 700; background: var(–bg3); border: 1px solid var(–border); color: var(–cream); white-space: nowrap; }
+.conn-chip.hl { border-color: var(–gold); color: var(–gold); }
+.conn-arrow { font-size: 10px; color: var(–muted2); flex-shrink: 0; }
+.conn-move { font-size: 9px; color: var(–muted); font-style: italic; flex-basis: 100%; padding-left: 2px; margin-top: -2px; margin-bottom: 4px; line-height: 1.4; }
+
+.fp-map { background: var(–bg2); border: 1px solid var(–border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.fp-map-title { font-size: 8px; letter-spacing: 0.2em; color: var(–gold); text-transform: uppercase; margin-bottom: 12px; text-align: center; }
+.fp-map svg { width: 100%; height: auto; display: block; }
+
+.prog-section { background: var(–bg3); border: 1px solid var(–border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+.prog-title { font-size: 8px; letter-spacing: 0.2em; color: var(–gold); text-transform: uppercase; margin-bottom: 4px; }
+.prog-subtitle { font-size: 10px; color: var(–muted); margin-bottom: 12px; line-height: 1.5; font-family: ‘Playfair Display’, serif; font-style: italic; }
+.prog-tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.prog-tab { padding: 5px 10px; background: var(–bg2); border: 1px solid var(–border); border-radius: 3px; color: var(–muted); font-family: ‘Space Mono’, monospace; font-size: 8px; letter-spacing: 0.08em; cursor: pointer; transition: all 0.2s; }
+.prog-tab.active { border-color: var(–gold); color: var(–gold); }
+.prog-chords { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.prog-chord-btn { flex: 1; min-width: 60px; padding: 10px 6px; background: var(–bg2); border: 1px solid var(–border); border-radius: 6px; color: var(–cream); font-family: ‘Space Mono’, monospace; font-size: 9px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.15s; line-height: 1.4; }
+.prog-chord-btn span { display: block; font-size: 8px; color: var(–muted); font-weight: 400; margin-top: 2px; }
+.prog-chord-btn.active-chord { border-color: var(–gold); background: #201d16; color: var(–gold); }
+.prog-play-btn { width: 100%; padding: 10px; background: var(–bg2); border: 1px solid var(–gold); border-radius: 6px; color: var(–gold); font-family: ‘Space Mono’, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s; }
+.prog-play-btn:hover { background: #201d16; }
+.prog-play-btn.playing { background: #201d16; color: var(–cream); }
+.prog-insight { margin-top: 10px; padding: 8px 10px; background: var(–bg2); border-left: 2px solid var(–gold); border-radius: 0 4px 4px 0; font-size: 9px; color: var(–muted); line-height: 1.6; font-family: ‘Playfair Display’, serif; font-style: italic; }
+.prog-insight b { color: var(–cream); font-style: normal; }
+
+.rec-panel { background: var(–bg3); border: 1px solid var(–border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+.rec-title { font-size: 8px; letter-spacing: 0.2em; color: var(–gold); text-transform: uppercase; margin-bottom: 10px; }
+.rec-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.rec-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+.rec-main { font-size: 11px; font-weight: 700; color: var(–cream); display: block; margin-bottom: 2px; }
+.rec-desc { font-size: 9px; color: var(–muted); display: block; line-height: 1.4; }
+.cheat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.cheat-item { background: var(–bg3); border: 1px solid var(–border); border-radius: 6px; padding: 8px; }
+.cheat-item svg { width: 100%; height: auto; display: block; margin-bottom: 4px; }
+.cheat-lbl { font-size: 9px; color: var(–muted); }
+.cheat-lbl b { color: var(–gold); }
+
+.site-footer { padding: 20px 16px; border-top: 1px solid var(–border); text-align: center; }
+.f-quote { font-family: ‘Playfair Display’, serif; font-style: italic; font-size: 13px; color: var(–gold); margin-bottom: 6px; }
+.f-tip { font-size: 9px; color: var(–muted); line-height: 1.5; }
+</style>
+
+</head>
+<body>
+
+<header class="site-header">
+  <div class="eyebrow">Harmony Reference &middot; Keyboard Fingerprints</div>
+  <div class="site-title">The 8 Essential<br><em>Neo-Soul Voicings</em></div>
+  <div class="site-sub">Fingerprints &middot; Guide Tones &middot; The 5 Doors</div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="fingerprints">Fingerprints</button>
+  <button class="tab-btn" data-tab="doors">5 Doors</button>
+  <button class="tab-btn" data-tab="player">Progressions</button>
+  <button class="tab-btn" data-tab="quick">Quick Ref</button>
+</nav>
+
+<!-- FINGERPRINTS -->
+
+<section class="tab-section active" id="tab-fingerprints">
+  <div class="legend">
+    <div class="legend-title">How to Read</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--root-c)"></div><b>Root</b> — Bass foundation</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--core-c)"></div><b>Core</b> — 3rd or 4th</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--color-c)"></div><b>7th</b> — Always present*</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--ext-c)"></div><b>Color</b> — 9, 11, 13, or 6</div>
+  </div>
+  <div id="cards"></div>
+</section>
+
+<!-- 5 DOORS -->
+
+<section class="tab-section" id="tab-doors">
+  <p class="section-intro">Five conceptual unlocks. Master these and you stop memorizing chords — you start generating them.</p>
+  <div class="door-card">
+    <div class="door-num">Door 01</div>
+    <div class="door-title">The 7th Is the Floor</div>
+    <div class="door-body">Every chord in this vocabulary carries a <b>b7 or M7</b> — except the 6-family (6/9 and min6/9), which swap the 7th for a 6. One clean rule: <b>there is always a note filling the 7th-or-6th slot.</b> No naked triads. Build that note first, every time.</div>
+    <div class="conn-map">
+      <div class="conn-title">The Rule</div>
+      <div class="conn-row"><span class="conn-chip hl">b7</span><span class="conn-arrow">→</span><span class="conn-chip">min9 · min11 · 9sus · 13sus · 7b9</span></div>
+      <div class="conn-row"><span class="conn-chip hl">M7</span><span class="conn-arrow">→</span><span class="conn-chip">maj9</span></div>
+      <div class="conn-row"><span class="conn-chip hl">6 (no 7)</span><span class="conn-arrow">→</span><span class="conn-chip">6/9 · min6/9</span></div>
+    </div>
+  </div>
+  <div class="door-card">
+    <div class="door-num">Door 02</div>
+    <div class="door-title">Guide Tones + The b7 Bridge</div>
+    <div class="door-body">The <b>3rd and 7th define every chord's quality.</b> Everything else is color. Lock in root + 3 + 7 first, then place one extension on top.<br><br>The bridge: <b>the b7 of one chord often becomes a note in the next chord</b> — a common tone or a half-step resolution. This is why neo-soul voice leading feels effortless.</div>
+    <div class="conn-map">
+      <div class="conn-title">b7 as Common Tone</div>
+      <div class="conn-row"><span class="conn-chip">Cm7 → Ebmaj9</span></div>
+      <div class="conn-move">Bb (b7 of Cm) → Bb (M7 of Eb) — same note, new function</div>
+      <div class="conn-row"><span class="conn-chip">Cm7 → Fm7</span></div>
+      <div class="conn-move">Bb (b7 of Cm) → Bb (5th of Fm) — hand stays put</div>
+    </div>
+  </div>
+  <div class="door-card">
+    <div class="door-num">Door 03</div>
+    <div class="door-title">Sus = Intentional Ambiguity</div>
+    <div class="door-body">A <b>9sus4</b> has no 3rd — a deliberate harmonic statement. It floats between major and minor simultaneously. Robert Glasper lives here. Kiefer Shackelford lives here. <b>Sus chords are resting places, not tensions.</b></div>
+    <div class="conn-map">
+      <div class="conn-title">Committed vs. Open</div>
+      <div class="conn-row"><span class="conn-chip">Cm9</span><span class="conn-arrow">→</span><span class="conn-chip">has Eb</span><span style="font-size:9px;color:var(--muted);margin-left:4px">minor, committed</span></div>
+      <div class="conn-row"><span class="conn-chip hl">C9sus</span><span class="conn-arrow">→</span><span class="conn-chip">has F, no 3rd</span><span style="font-size:9px;color:var(--muted);margin-left:4px">floating, open</span></div>
+      <div class="conn-row"><span class="conn-chip hl">C13sus</span><span class="conn-arrow">→</span><span class="conn-chip">same + top=A</span><span style="font-size:9px;color:var(--muted);margin-left:4px">wider, airier</span></div>
+    </div>
+  </div>
+  <div class="door-card">
+    <div class="door-num">Door 04</div>
+    <div class="door-title">Parallel Shape Movement</div>
+    <div class="door-body">Same voicing shape, different root. <b>The shape is the melody.</b> No functional harmony logic — just the ear. Kiefer Shackelford does this constantly.</div>
+    <div class="conn-map">
+      <div class="conn-title">Deyquan Bowens Loop</div>
+      <div class="conn-row">
+        <span class="conn-chip hl">Bmin9</span><span class="conn-arrow">→</span>
+        <span class="conn-chip hl">Amin9</span><span class="conn-arrow">→</span>
+        <span class="conn-chip hl">Gmaj9</span><span class="conn-arrow">→</span>
+        <span class="conn-chip">F#7b9</span>
+      </div>
+      <div class="conn-move">Same shape × 3, one alteration at the turn</div>
+    </div>
+  </div>
+  <div class="door-card">
+    <div class="door-num">Door 05</div>
+    <div class="door-title">Extensions Are Just the Top Note</div>
+    <div class="door-body">The difference between <b>min9, min11, and min13</b> is one note. The guide tone skeleton stays identical. <b>One skeleton with interchangeable tops.</b></div>
+    <div class="conn-map">
+      <div class="conn-title">Minor Family — One Skeleton, Four Tops</div>
+      <div class="conn-row"><span class="conn-chip">Cm7</span><span class="conn-arrow">+</span><span class="conn-chip hl">D (9)</span><span class="conn-arrow">=</span><span class="conn-chip">Cm9</span></div>
+      <div class="conn-row"><span class="conn-chip">Cm7</span><span class="conn-arrow">+</span><span class="conn-chip hl">F (11)</span><span class="conn-arrow">=</span><span class="conn-chip">Cm11</span></div>
+      <div class="conn-row"><span class="conn-chip">Cm7</span><span class="conn-arrow">+</span><span class="conn-chip hl">A (13)</span><span class="conn-arrow">=</span><span class="conn-chip">Cm13</span></div>
+      <div class="conn-row"><span class="conn-chip">Cm7→6</span><span class="conn-arrow">+</span><span class="conn-chip hl">A+D</span><span class="conn-arrow">=</span><span class="conn-chip">Cm6/9</span></div>
+      <div class="conn-move">Swap b7→6: same minor quality, gospel warmth</div>
+    </div>
+  </div>
+  <div class="fp-map">
+    <div class="fp-map-title">Single-Note Movement Between All 8 Fingerprints</div>
+    <svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" font-family="'Space Mono',monospace">
+      <rect width="320" height="300" fill="#161410" rx="6"/>
+      <line x1="152" y1="46" x2="84" y2="88" stroke="#2a2620" stroke-width="1.5"/>
+      <line x1="168" y1="46" x2="236" y2="88" stroke="#2a2620" stroke-width="1.5"/>
+      <line x1="60" y1="116" x2="60" y2="166" stroke="#2a2620" stroke-width="1.5"/>
+      <line x1="260" y1="116" x2="260" y2="166" stroke="#2a2620" stroke-width="1.5"/>
+      <line x1="160" y1="50" x2="160" y2="140" stroke="#2a2620" stroke-width="1.5"/>
+      <line x1="70" y1="190" x2="130" y2="236" stroke="#2a2620" stroke-width="1"/>
+      <line x1="148" y1="50" x2="136" y2="236" stroke="#2a2620" stroke-width="1"/>
+      <text x="102" y="65" fill="#3a3428" font-size="7" text-anchor="middle">3&#8594;b3</text>
+      <text x="218" y="65" fill="#3a3428" font-size="7" text-anchor="middle">3&#8594;4</text>
+      <text x="36" y="145" fill="#3a3428" font-size="7" text-anchor="middle" transform="rotate(-90,36,145)">9&#8594;11</text>
+      <text x="284" y="145" fill="#3a3428" font-size="7" text-anchor="middle" transform="rotate(90,284,145)">9&#8594;13</text>
+      <text x="174" y="100" fill="#3a3428" font-size="7" text-anchor="middle">b7&#8594;6</text>
+      <text x="88" y="220" fill="#3a3428" font-size="7" text-anchor="middle">b7&#8594;6</text>
+      <rect x="118" y="22" width="84" height="28" rx="4" fill="#1c1914" stroke="#c9a84c" stroke-width="1.5"/>
+      <text x="160" y="33" fill="#c9a84c" font-size="8" font-weight="700" text-anchor="middle">MAJ9</text>
+      <text x="160" y="45" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; 3 &#183; M7 &#183; 9</text>
+      <rect x="18" y="88" width="84" height="28" rx="4" fill="#1c1914" stroke="#6ab87a" stroke-width="1.5"/>
+      <text x="60" y="99" fill="#6ab87a" font-size="8" font-weight="700" text-anchor="middle">MIN9</text>
+      <text x="60" y="111" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; b3 &#183; b7 &#183; 9</text>
+      <rect x="218" y="88" width="84" height="28" rx="4" fill="#1c1914" stroke="#4a9eca" stroke-width="1.5"/>
+      <text x="260" y="99" fill="#4a9eca" font-size="8" font-weight="700" text-anchor="middle">9SUS</text>
+      <text x="260" y="111" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; 4 &#183; b7 &#183; 9</text>
+      <rect x="118" y="140" width="84" height="28" rx="4" fill="#1c1914" stroke="#e07b45" stroke-width="1.5"/>
+      <text x="160" y="151" fill="#e07b45" font-size="8" font-weight="700" text-anchor="middle">6/9</text>
+      <text x="160" y="163" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; 3 &#183; 6 &#183; 9</text>
+      <rect x="18" y="166" width="84" height="28" rx="4" fill="#1c1914" stroke="#6ab87a" stroke-width="1"/>
+      <text x="60" y="177" fill="#6ab87a" font-size="8" font-weight="700" text-anchor="middle">MIN11</text>
+      <text x="60" y="189" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; b3 &#183; b7 &#183; 11</text>
+      <rect x="218" y="166" width="84" height="28" rx="4" fill="#1c1914" stroke="#4a9eca" stroke-width="1"/>
+      <text x="260" y="177" fill="#4a9eca" font-size="8" font-weight="700" text-anchor="middle">13SUS</text>
+      <text x="260" y="189" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; 4 &#183; b7 &#183; 13</text>
+      <rect x="18" y="236" width="84" height="28" rx="4" fill="#1c1914" stroke="#9b72c8" stroke-width="1.5"/>
+      <text x="60" y="247" fill="#9b72c8" font-size="8" font-weight="700" text-anchor="middle">MIN6/9</text>
+      <text x="60" y="259" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; b3 &#183; 6 &#183; 9</text>
+      <rect x="118" y="236" width="84" height="28" rx="4" fill="#1c1914" stroke="#d97b2a" stroke-width="1.5"/>
+      <text x="160" y="247" fill="#d97b2a" font-size="8" font-weight="700" text-anchor="middle">7b9</text>
+      <text x="160" y="259" fill="#706050" font-size="6.5" text-anchor="middle">R &#183; 3 &#183; b7 &#183; b9</text>
+    </svg>
+  </div>
+</section>
+
+<!-- PROGRESSIONS -->
+
+<section class="tab-section" id="tab-player">
+  <div class="prog-section">
+    <div class="prog-title">Progression Player</div>
+    <div class="prog-subtitle">Each progression demonstrates one Door. Tap a chord to hear it alone. Play Loop to hear it in context.</div>
+    <div class="prog-tabs" id="prog-tabs"></div>
+    <div class="prog-chords" id="prog-chords"></div>
+    <!-- FIX 1: Use literal Unicode characters instead of HTML entities inside JS-set textContent -->
+    <button class="prog-play-btn" id="prog-play-btn">&#9654; Play Loop</button>
+    <div class="prog-insight" id="prog-insight"></div>
+  </div>
+  <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;">
+    <div class="rec-title" style="margin-bottom:10px">Tap Any Fingerprint to Hear It</div>
+    <div id="single-play-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+  </div>
+</section>
+
+<!-- QUICK REF -->
+
+<section class="tab-section" id="tab-quick">
+  <div class="rec-panel">
+    <div class="rec-title">Identify Any Voicing at a Glance</div>
+    <div class="rec-item"><div class="rec-dot" style="background:var(--ext-c)"></div><div><span class="rec-main">Top = 9 → 9 chord</span><span class="rec-desc">Maj9, Min9, 9sus all share a 9 on top</span></div></div>
+    <div class="rec-item"><div class="rec-dot" style="background:var(--core-c)"></div><div><span class="rec-main">4th in middle → sus</span><span class="rec-desc">4th replaces the 3rd — no committed quality</span></div></div>
+    <div class="rec-item"><div class="rec-dot" style="background:var(--ext-c)"></div><div><span class="rec-main">11 or 13 on top → airy</span><span class="rec-desc">Wide top interval, open spacious sound</span></div></div>
+    <div class="rec-item"><div class="rec-dot" style="background:var(--color-c)"></div><div><span class="rec-main">b3 in middle → minor</span><span class="rec-desc">Flat 3rd locks the minor quality</span></div></div>
+    <div class="rec-item"><div class="rec-dot" style="background:var(--root-c)"></div><div><span class="rec-main">b7 + b9 → 7b9</span><span class="rec-desc">The only flat 9 in the set. Bluesy tension.</span></div></div>
+    <div class="rec-item"><div class="rec-dot" style="background:var(--core-c)"></div><div><span class="rec-main">6 instead of 7 → 6-family</span><span class="rec-desc">Gospel warmth. 6/9 = major, min6/9 = minor</span></div></div>
+  </div>
+  <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;">
+    <div class="rec-title" style="margin-bottom:12px">All 8 in C — Memorise the Shapes</div>
+    <div class="cheat-grid" id="cheat"></div>
+  </div>
+  <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;">
+    <div class="rec-title">Guide Tone Quick Reference</div>
+    <div id="guide-quick"></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="f-quote">One skeleton. Interchangeable tops. Infinite color.</div>
+  <div class="f-tip">Practice: identify the 3rd and 7th before you play any voicing. Your ears and hands will connect over time.</div>
+</footer>
+
+<script>
+// ── ROLE COLORS ──────────────────────────────
+const RC = { root:'#4a9eca', core:'#e07b45', colour:'#6ab87a', ext:'#9b72c8' };
+
+// ── CHORD DATA ───────────────────────────────
+const CHORDS = [
+  { n:1, name:'Maj9', mood:'Bright & Lush',
+    formula:[['R','root'],['3','core'],['M7','colour'],['9','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{w:2,role:'core',lbl:'3'},{w:6,role:'colour',lbl:'M7'},{w:8,role:'ext',lbl:'9'}],
+    ex:'C  E  B  D', chord:'Cmaj9', guide:'C · E · B', guideFn:'R + M3 + M7',
+    register:'Root low and isolated. E–B cluster in mid register. D sits on top as the 9.',
+    mem:'M7 in the middle — the only major chord in the set.', semis:[0,4,11,14] },
+
+  { n:2, name:'Min9', mood:'Warm & Melancholy',
+    formula:[['R','root'],['b3','core'],['b7','colour'],['9','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{b:true,after:1,role:'core',lbl:'b3'},{b:true,after:5,role:'colour',lbl:'b7'},{w:8,role:'ext',lbl:'9'}],
+    ex:'C  Eb  Bb  D', chord:'Cm9', guide:'C · Eb · Bb', guideFn:'R + m3 + b7',
+    register:'Root low. Eb–Bb cluster in mid register. D sits on top as the 9.',
+    mem:'Same shape as Maj9 — drop the 3rd one half step.', semis:[0,3,10,14] },
+
+  { n:3, name:'9sus', mood:'Dreamy & Open',
+    formula:[['R','root'],['4','core'],['b7','colour'],['9','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{w:3,role:'core',lbl:'4'},{b:true,after:5,role:'colour',lbl:'b7'},{w:8,role:'ext',lbl:'9'}],
+    ex:'C  F  Bb  D', chord:'C9sus', guide:'C · F · Bb', guideFn:'R + 4 + b7',
+    register:'Root low. F–Bb span the middle. D on top. No 3rd anywhere.',
+    mem:'No 3rd. The 4th floats between major and minor.', semis:[0,5,10,14] },
+
+  { n:4, name:'Min11', mood:'Deep & Jazzy',
+    formula:[['R','root'],['b3','core'],['b7','colour'],['11','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{b:true,after:1,role:'core',lbl:'b3'},{b:true,after:5,role:'colour',lbl:'b7'},{w:10,role:'ext',lbl:'11'}],
+    ex:'C  Eb  Bb  F', chord:'Cm11', guide:'C · Eb · Bb', guideFn:'R + m3 + b7',
+    register:'Same cluster as Min9. Top note jumps up to F — the 11th.',
+    mem:'Min9 guide tones — top jumps to the 11th.', semis:[0,3,10,17] },
+
+  { n:5, name:'13sus', mood:'Spacious & Soulful',
+    formula:[['R','root'],['4','core'],['b7','colour'],['13','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{w:3,role:'core',lbl:'4'},{b:true,after:5,role:'colour',lbl:'b7'},{w:12,role:'ext',lbl:'13'}],
+    ex:'C  F  Bb  A', chord:'C13sus', guide:'C · F · Bb', guideFn:'R + 4 + b7',
+    register:'Same cluster as 9sus. Top note climbs to A (13th) — widest voicing in the set.',
+    mem:'9sus guide tones — top climbs to the 13th.', semis:[0,5,10,21] },
+
+  { n:6, name:'7b9', mood:'Bluesy & Tense',
+    formula:[['R','root'],['3','core'],['b7','colour'],['b9','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{w:2,role:'core',lbl:'3'},{b:true,after:5,role:'colour',lbl:'b7'},{b:true,after:8,role:'ext',lbl:'b9'}],
+    ex:'C  E  Bb  Db', chord:'C7b9', guide:'C · E · Bb', guideFn:'R + M3 + b7',
+    register:'E–Bb in the middle. b9 (Db) sits just above — tight, tense cluster on top.',
+    mem:'The only flat 9. Bluesy tension, wants to resolve.', semis:[0,4,10,13] },
+
+  { n:7, name:'6/9', mood:'Warm & Gospel',
+    formula:[['R','root'],['3','core'],['6','colour'],['9','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{w:2,role:'core',lbl:'3'},{w:5,role:'colour',lbl:'6'},{w:8,role:'ext',lbl:'9'}],
+    ex:'C  E  A  D', chord:'C6/9', guide:'C · E · A', guideFn:'R + M3 + 6',
+    register:'E–A in the middle. D on top. No 7th — warm and open.',
+    mem:'The only major chord with no 7th. A 6 sits where the 7 would be.', semis:[0,4,9,14] },
+
+  { n:8, name:'Min6/9', mood:'Dark & Soulful',
+    formula:[['R','root'],['b3','core'],['6','colour'],['9','ext']],
+    piano:[{w:0,role:'root',lbl:'R'},{b:true,after:1,role:'core',lbl:'b3'},{w:5,role:'colour',lbl:'6'},{w:8,role:'ext',lbl:'9'}],
+    ex:'C  Eb  A  D', chord:'Cm6/9', guide:'C · Eb · A', guideFn:'R + m3 + 6',
+    register:'Eb–A span the middle. D on top. Minor quality, gospel warmth — no 7th.',
+    mem:'Like Min9 but swap the b7 for a 6. Minor color, gospel feel.', semis:[0,3,9,14] },
+];
+
+// ── AUDIO ENGINE ─────────────────────────────
+// FIX 2: Robust audio context handling — resume if suspended, start fresh if needed
+const reverb = new Tone.Reverb({ decay: 2.0, wet: 0.2 }).toDestination();
+const poly = new Tone.PolySynth(Tone.Synth, {
+  oscillator: { type: 'triangle' },
+  envelope: { attack: 0.02, decay: 0.4, sustain: 0.35, release: 1.4 },
+  volume: -6
+});
+poly.connect(reverb);
+
+function midiToNote(midi) {
+  const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  return names[midi % 12] + (Math.floor(midi / 12) - 1);
+}
+
+function stopAllNotes() {
+  try { poly.releaseAll(); } catch(e) {}
+}
+
+async function ensureAudio() {
+  // Always call Tone.start() — it's safe to call multiple times
+  // and will resume a suspended AudioContext reliably
+  await Tone.start();
+  // Extra guard: directly resume the underlying context if needed
+  const ctx = Tone.getContext().rawContext;
+  if (ctx.state === 'suspended') {
+    await ctx.resume();
+  }
+}
+
+async function playChord(semis, rootMidi = 48, dur = 2.0, stopFirst = true) {
+  await ensureAudio();
+  if (stopFirst) poly.releaseAll();
+  const notes = semis.map(s => midiToNote(rootMidi + s));
+  // Small delay to let audio context fully resume before scheduling
+  const startTime = Tone.now() + 0.05;
+  notes.forEach((note, i) => {
+    poly.triggerAttackRelease(note, dur, startTime + i * 0.03);
+  });
+}
+
+// ── PIANO SVG ────────────────────────────────
+function piano(dots, nW = 14, W = 280, H = 52, mini = false) {
+  const wW = W / nW, bH = H * 0.62, bW = wW * 0.58;
+  const dotR = H * (mini ? 0.18 : 0.14), lblSz = dotR * 0.82;
+  const blackAfter = [0,1,3,4,5];
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i < nW; i++)
+    s += `<rect x="${i*wW+.4}" y=".4" width="${wW-.8}" height="${H-.8}" rx="1.5" fill="#d8cfc0" stroke="#a09080" stroke-width=".5"/>`;
+  for (let i = 0; i < nW - 1; i++)
+    if (blackAfter.includes(i % 7))
+      s += `<rect x="${(i+1)*wW - bW/2}" y="0" width="${bW}" height="${bH}" rx="1" fill="#181410" stroke="#0a0806" stroke-width=".4"/>`;
+  for (const d of dots) {
+    const col = RC[d.role];
+    let dx, dy;
+    if (d.b) { dx = (d.after + 1) * wW; dy = bH * 0.52; }
+    else      { dx = d.w * wW + wW / 2; dy = H - dotR - H * 0.08; }
+    s += `<circle cx="${dx}" cy="${dy}" r="${dotR}" fill="${col}" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))"/>`;
+    if (d.lbl) s += `<text x="${dx}" y="${dy + lblSz*.38}" text-anchor="middle" font-family="'Space Mono',monospace" font-size="${lblSz}" font-weight="bold" fill="white" fill-opacity=".95">${d.lbl}</text>`;
+  }
+  return s + '</svg>';
+}
+
+// ── FINGERPRINT CARDS ─────────────────────────
+const cardsEl = document.getElementById('cards');
+CHORDS.forEach(ch => {
+  const d = document.createElement('div');
+  d.className = 'card';
+  let fHtml = '<div class="formula">';
+  ch.formula.forEach(([lbl, role], i) => {
+    if (i > 0) fHtml += '<div class="farrow"></div>';
+    fHtml += `<div class="fcell"><div class="frole">${['Root','Core','7th','Color'][i]}</div><div class="fdot" style="background:${RC[role]}">${lbl}</div></div>`;
+  });
+  fHtml += '</div>';
+  d.innerHTML = `
+    <div class="card-ghost">${ch.n}</div>
+    <div class="card-tag">Fingerprint ${String(ch.n).padStart(2,'0')}</div>
+    <div class="card-name">The ${ch.name}</div>
+    <div class="card-mood">${ch.mood}</div>
+    ${fHtml}
+    <div class="piano-wrap">${piano(ch.piano)}</div>
+    <div class="register-note"><span class="reg-lbl">Register</span><span class="reg-txt">${ch.register}</span></div>
+    <div class="guide-row">
+      <span class="guide-lbl">Guide</span>
+      <span class="guide-notes">${ch.guide}</span>
+      <span class="guide-function">${ch.guideFn}</span>
+    </div>
+    <div class="example">
+      <span class="ex-lbl">Ex:</span><span class="ex-notes">${ch.ex}</span><span class="ex-chord">= ${ch.chord}</span>
+    </div>
+    <div class="memory"><span class="mem-lbl">Memory Hook</span><span class="mem-txt">${ch.mem}</span></div>
+    <button class="play-btn" data-idx="${ch.n - 1}"><span>&#9654;</span> Hear It</button>`;
+  cardsEl.appendChild(d);
+});
+
+document.querySelectorAll('.play-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const ch = CHORDS[parseInt(btn.dataset.idx)];
+    await playChord(ch.semis);
+    document.querySelectorAll('.play-btn').forEach(b => { b.classList.remove('playing'); b.innerHTML = '<span>&#9654;</span> Hear It'; });
+    btn.classList.add('playing');
+    btn.innerHTML = '<span>&#9835;</span> Playing...';
+    setTimeout(() => { btn.classList.remove('playing'); btn.innerHTML = '<span>&#9654;</span> Hear It'; }, 2200);
+  });
+});
+
+// ── CHEAT SHEET ───────────────────────────────
+const cheatEl = document.getElementById('cheat');
+CHORDS.forEach(ch => {
+  const d = document.createElement('div');
+  d.className = 'cheat-item';
+  d.innerHTML = piano(ch.piano, 14, 200, 32, true) + `<div class="cheat-lbl"><b>${ch.n}. ${ch.name}</b><br>${ch.ex}</div>`;
+  cheatEl.appendChild(d);
+});
+
+// ── GUIDE TONE REF ────────────────────────────
+const gtEl = document.getElementById('guide-quick');
+CHORDS.forEach(ch => {
+  const d = document.createElement('div');
+  d.className = 'guide-row';
+  d.style.marginBottom = '6px';
+  d.innerHTML = `<span class="ex-chord" style="min-width:60px">${ch.chord}</span><span class="guide-notes" style="font-size:11px">${ch.guide}</span><span class="guide-function">${ch.guideFn}</span>`;
+  gtEl.appendChild(d);
+});
+
+// ── PROGRESSIONS ──────────────────────────────
+const PROGRESSIONS = [
+  { name:'Deyquan Loop', door:'Door 4',
+    insight:'<b>Parallel shape movement.</b> Bmin9 → Amin9 → Gmaj9 is the same voicing shape sliding in whole steps. F#7b9 is the alteration at the turn — one note breaks the pattern and creates tension before the loop repeats.',
+    chords:[
+      {label:'Bmin9', sub:'i',     rootMidi:47, semis:[0,3,10,14]},
+      {label:'Amin9', sub:'bVII',  rootMidi:45, semis:[0,3,10,14]},
+      {label:'Gmaj9', sub:'bVI',   rootMidi:43, semis:[0,4,11,14]},
+      {label:'F#7b9', sub:'V alt', rootMidi:42, semis:[0,4,10,13]},
+    ]},
+  { name:'One Note Moves', door:'Door 5',
+    insight:'<b>Extensions are just the top note.</b> The guide tones never change — only the top note moves. Listen for how the bottom of the voicing stays completely locked while the color shifts.',
+    chords:[
+      {label:'Cm9',  sub:'top = 9',  rootMidi:48, semis:[0,3,10,14]},
+      {label:'Cm11', sub:'top = 11', rootMidi:48, semis:[0,3,10,17]},
+      {label:'Cm9',  sub:'top = 9',  rootMidi:48, semis:[0,3,10,14]},
+      {label:'Cm11', sub:'top = 11', rootMidi:48, semis:[0,3,10,17]},
+    ]},
+  { name:'b7 Bridge', door:'Door 2',
+    insight:'<b>The b7 as a bridge note.</b> Bb (b7 of Cm) becomes the M7 of Ebmaj9 — same physical note, new harmonic function. The hand barely moves. This is the smoothness you hear on records.',
+    chords:[
+      {label:'Cm9',    sub:'b7 = Bb', rootMidi:48, semis:[0,3,10,14]},
+      {label:'Ebmaj9', sub:'M7 = Bb', rootMidi:51, semis:[0,4,11,14]},
+      {label:'Cm9',    sub:'b7 = Bb', rootMidi:48, semis:[0,3,10,14]},
+      {label:'Ebmaj9', sub:'M7 = Bb', rootMidi:51, semis:[0,4,11,14]},
+    ]},
+  { name:'Sus as Home', door:'Door 3',
+    insight:'<b>Sus as a resting place.</b> C9sus just sits — no resolution pressure. C13sus: same chord, top note climbs from D to A. The openness comes from the missing 3rd. This is the sound Glasper and Kiefer live in.',
+    chords:[
+      {label:'C9sus',  sub:'top = 9',  rootMidi:48, semis:[0,5,10,14]},
+      {label:'C13sus', sub:'top = 13', rootMidi:48, semis:[0,5,10,21]},
+      {label:'C9sus',  sub:'top = 9',  rootMidi:48, semis:[0,5,10,14]},
+      {label:'C13sus', sub:'top = 13', rootMidi:48, semis:[0,5,10,21]},
+    ]},
+];
+
+let currentProg = 0, progPlaying = false, progTimeout = null;
+
+// FIX 1: Use literal Unicode chars for play/stop symbols in JS-set text
+const PLAY_LABEL = '\u25B6 Play Loop';
+const STOP_LABEL = '\u25A0 Stop';
+
+function stopProg() {
+  progPlaying = false;
+  clearTimeout(progTimeout);
+  stopAllNotes();
+  document.querySelectorAll('.prog-chord-btn').forEach(b => b.classList.remove('active-chord'));
+  const pb = document.getElementById('prog-play-btn');
+  pb.textContent = PLAY_LABEL;
+  pb.classList.remove('playing');
+}
+
+async function playStep(idx) {
+  if (!progPlaying) return;
+  const p = PROGRESSIONS[currentProg];
+  const c = p.chords[idx % p.chords.length];
+  document.querySelectorAll('.prog-chord-btn').forEach(b => b.classList.remove('active-chord'));
+  const btn = document.querySelector(`.prog-chord-btn[data-idx="${idx % p.chords.length}"]`);
+  if (btn) btn.classList.add('active-chord');
+  await playChord(c.semis, c.rootMidi, 1.6, false);
+  progTimeout = setTimeout(() => {
+    if (progPlaying) playStep(idx + 1);
+    else document.querySelectorAll('.prog-chord-btn').forEach(b => b.classList.remove('active-chord'));
+  }, 1800);
+}
+
+function renderProg() {
+  const p = PROGRESSIONS[currentProg];
+  const el = document.getElementById('prog-chords');
+  el.innerHTML = '';
+  p.chords.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'prog-chord-btn';
+    b.dataset.idx = i;
+    b.innerHTML = `${c.label}<span>${c.sub}</span>`;
+    b.addEventListener('click', async () => {
+      stopProg();
+      await playChord(c.semis, c.rootMidi, 2.0);
+      document.querySelectorAll('.prog-chord-btn').forEach(x => x.classList.remove('active-chord'));
+      b.classList.add('active-chord');
+      setTimeout(() => b.classList.remove('active-chord'), 2100);
+    });
+    el.appendChild(b);
+  });
+  document.getElementById('prog-insight').innerHTML = p.insight;
+}
+
+const tabsEl = document.getElementById('prog-tabs');
+PROGRESSIONS.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.className = 'prog-tab' + (i === 0 ? ' active' : '');
+  b.textContent = p.name;
+  b.addEventListener('click', () => {
+    stopProg();
+    currentProg = i;
+    document.querySelectorAll('.prog-tab').forEach(t => t.classList.remove('active'));
+    b.classList.add('active');
+    renderProg();
+  });
+  tabsEl.appendChild(b);
+});
+renderProg();
+
+// Set initial button label correctly via textContent (not innerHTML)
+document.getElementById('prog-play-btn').textContent = PLAY_LABEL;
+
+document.getElementById('prog-play-btn').addEventListener('click', async () => {
+  if (progPlaying) {
+    stopProg();
+  } else {
+    stopAllNotes();
+    document.querySelectorAll('.play-btn').forEach(b => { b.classList.remove('playing'); b.innerHTML = '<span>&#9654;</span> Hear It'; });
+    progPlaying = true;
+    const pb = document.getElementById('prog-play-btn');
+    pb.textContent = STOP_LABEL;
+    pb.classList.add('playing');
+    await ensureAudio();
+    playStep(0);
+  }
+});
+
+// ── SINGLE PLAY GRID ──────────────────────────
+const spGrid = document.getElementById('single-play-grid');
+CHORDS.forEach(ch => {
+  const b = document.createElement('button');
+  b.className = 'prog-chord-btn';
+  b.innerHTML = `${ch.chord}<span>${ch.name}</span>`;
+  b.addEventListener('click', async () => {
+    stopProg();
+    await playChord(ch.semis, 48, 2.0);
+    spGrid.querySelectorAll('.prog-chord-btn').forEach(x => x.classList.remove('active-chord'));
+    b.classList.add('active-chord');
+    setTimeout(() => b.classList.remove('active-chord'), 2100);
+  });
+  spGrid.appendChild(b);
+});
+
+// ── MAIN TABS ─────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    stopProg();
+    stopAllNotes();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo(0, 0);
+  });
+});
+</script>
+
+</body>
+</html>
