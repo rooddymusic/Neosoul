@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neo-Soul Reflex Driller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* All colors hardcoded for Safari local file compatibility
+   bg=#0a0a0b s1=#111114 s2=#18181d s3=#222229 border=#2c2c36 border2=#3a3a46
+   gold=#c8a96e gold2=#e8c98e teal=#7eb8a4 red=#e07a7a purple=#b07eb8
+   text=#eeeef2 text2=#a8a8c0 text3=#52526a */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0a0a0b; }
+body {
+  color: #eeeef2;
+  font-family: 'Syne', 'Helvetica Neue', Arial, sans-serif;
+  min-height: 100vh; padding: 0 0 60px;
+  display: flex; flex-direction: column; align-items: center;
+  -webkit-text-size-adjust: 100%;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(200,169,110,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,169,110,0.02) 1px, transparent 1px);
+  background-size: 44px 44px; pointer-events: none; z-index: 0;
+}
+.app { position: relative; z-index: 1; width: 100%; max-width: 560px; display: flex; flex-direction: column; }
+
+.hdr {
+display: flex; align-items: center; justify-content: space-between;
+padding: 16px 20px 14px; border-bottom: 1px solid #2c2c36;
+background: #111114; position: sticky; top: 0; z-index: 10;
+}
+.hdr-left { display: flex; flex-direction: column; gap: 2px; }
+.hdr-title { font-family: ‘DM Mono’, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #c8a96e; }
+.hdr-sub { font-family: ‘DM Mono’, monospace; font-size: 9px; color: #52526a; letter-spacing: 0.1em; }
+.score-row { display: flex; gap: 14px; font-family: ‘DM Mono’, monospace; font-size: 10px; color: #52526a; }
+.sc { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.sc-val { font-size: 17px; font-weight: 500; color: #a8a8c0; line-height: 1; }
+.sc-val.c { color: #7eb8a4; } .sc-val.w { color: #e07a7a; } .sc-val.s { color: #c8a96e; }
+
+.tab-bar {
+display: flex; border-bottom: 1px solid #2c2c36;
+background: #111114; position: sticky; top: 57px; z-index: 9;
+}
+.tab-btn {
+flex: 1; font-family: ‘DM Mono’, monospace; font-size: 10px; letter-spacing: 0.1em;
+text-transform: uppercase; padding: 11px 8px;
+background: none; border: none; color: #52526a;
+cursor: pointer; transition: all 0.12s; border-bottom: 2px solid transparent;
+}
+.tab-btn:hover { color: #a8a8c0; }
+.tab-btn.active { color: #c8a96e; border-bottom-color: #c8a96e; }
+
+.tab-panel { display: none; padding: 20px 20px 0; flex-direction: column; gap: 18px; }
+.tab-panel.active { display: flex; }
+.sec { font-family: ‘DM Mono’, monospace; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: #52526a; margin-bottom: 9px; }
+
+.key-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.key-btn { font-family: ‘DM Mono’, monospace; font-size: 12px; padding: 9px 13px; background: #18181d; border: 1px solid #2c2c36; color: #a8a8c0; border-radius: 6px; cursor: pointer; transition: all 0.1s; }
+.key-btn:hover { border-color: #c8a96e; color: #c8a96e; }
+.key-btn.active { background: #c8a96e; color: #0a0a0b; border-color: #c8a96e; font-weight: 700; }
+
+/* Category tabs */
+.cat-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.cat-btn {
+font-family: ‘DM Mono’, monospace; font-size: 11px; letter-spacing: 0.06em;
+text-transform: uppercase; padding: 8px 22px; border-radius: 6px;
+background: #18181d; border: 1px solid #2c2c36; color: #52526a;
+cursor: pointer; transition: all 0.12s; line-height: 1.4; text-align: center;
+}
+.cat-btn:hover { border-color: #3a3a46; color: #a8a8c0; }
+.cat-btn.active.ground  { background: rgba(126,184,164,0.12); border-color: #7eb8a4; color: #7eb8a4; }
+.cat-btn.active.float   { background: rgba(200,169,110,0.08); border-color: #c8a96e; color: #c8a96e; }
+.cat-btn.active.tension { background: rgba(224,122,122,0.1);  border-color: #e07a7a; color: #e07a7a; }
+.cat-btn.active.quartal { background: rgba(176,126,184,0.12); border-color: #b07eb8; color: #b07eb8; }
+.cat-count { font-size: 9px; opacity: 0.75; display: block; margin-top: 2px; }
+
+/* Spread filter */
+.spread-row { display: flex; border: 1px solid #2c2c36; border-radius: 7px; overflow: hidden; }
+.spread-btn {
+flex: 1; font-family: ‘DM Mono’, monospace; font-size: 10px; letter-spacing: 0.06em;
+text-transform: uppercase; padding: 9px 8px;
+background: #18181d; border: none; color: #52526a;
+cursor: pointer; transition: all 0.12s;
+border-right: 1px solid #2c2c36; line-height: 1.4;
+}
+.spread-btn:last-child { border-right: none; }
+.spread-btn:hover { color: #a8a8c0; background: #222229; }
+.spread-btn.active { background: rgba(200,169,110,0.08); color: #e8c98e; box-shadow: inset 0 -2px 0 #e8c98e; }
+
+/* Spread slider */
+.spread-slider-wrap { display: flex; flex-direction: column; gap: 8px; }
+.spread-slider-row { display: flex; align-items: center; gap: 10px; }
+.spread-slider {
+flex: 1; -webkit-appearance: none; appearance: none;
+height: 3px; border-radius: 2px; background: #2c2c36; outline: none; cursor: pointer;
+}
+.spread-slider::-webkit-slider-thumb {
+-webkit-appearance: none; appearance: none;
+width: 18px; height: 18px; border-radius: 50%;
+background: #c8a96e; border: 2px solid #0a0a0b; cursor: pointer;
+}
+.spread-slider::-moz-range-thumb {
+width: 18px; height: 18px; border-radius: 50%;
+background: #c8a96e; border: 2px solid #0a0a0b; cursor: pointer;
+}
+.spread-val { font-family: ‘DM Mono’, monospace; font-size: 11px; color: #c8a96e; min-width: 28px; text-align: right; }
+.spread-labels { display: flex; justify-content: space-between; font-family: ‘DM Mono’, monospace; font-size: 8px; color: #52526a; letter-spacing: 0.06em; }
+
+.seg-row { display: flex; border: 1px solid #2c2c36; border-radius: 7px; overflow: hidden; }
+.seg-btn {
+flex: 1; font-family: ‘DM Mono’, monospace; font-size: 11px; letter-spacing: 0.06em;
+text-transform: uppercase; padding: 13px 8px;
+background: #18181d; border: none; color: #52526a;
+cursor: pointer; transition: all 0.12s;
+border-right: 1px solid #2c2c36; line-height: 1.5;
+}
+.seg-btn:last-child { border-right: none; }
+.seg-btn:hover { color: #a8a8c0; background: #222229; }
+.seg-btn.active.mode { background: rgba(200,169,110,0.1); color: #c8a96e; box-shadow: inset 0 -2px 0 #c8a96e; }
+
+.palette-chips { display: flex; gap: 7px; flex-wrap: wrap; overflow: visible; padding-bottom: 14px; }
+.palette-empty { font-family: ‘DM Mono’, monospace; font-size: 10px; color: #52526a; font-style: italic; padding: 4px 0; }
+
+.v-chip-wrap { position: relative; display: inline-flex; overflow: visible; }
+.v-chip {
+font-family: ‘DM Mono’, monospace; font-size: 12px; padding: 8px 15px;
+background: #18181d; border: 1px solid #2c2c36; color: #a8a8c0;
+border-radius: 22px; cursor: pointer; transition: all 0.12s;
+white-space: nowrap; letter-spacing: 0.04em;
+}
+.v-chip:hover { border-color: #3a3a46; color: #eeeef2; }
+.v-chip.active.ground  { background: rgba(126,184,164,0.12); border-color: #7eb8a4; }
+.v-chip.active.float   { background: rgba(200,169,110,0.08); border-color: #c8a96e; }
+.v-chip.active.tension { background: rgba(224,122,122,0.1);  border-color: #e07a7a; }
+.v-chip.active.quartal { background: rgba(176,126,184,0.12); border-color: #b07eb8; }
+.v-chip .rub-glyph     { font-size: 9px; color: #e07a7a; opacity: 0.6; margin-left: 5px; }
+.v-chip .cluster-glyph { font-size: 9px; color: #e8935a; opacity: 0.7; margin-left: 5px; }
+.n-cluster { color: #e8935a; }
+
+/* Explain indicators — hover-only, no layout shift */
+.explain-badge {
+position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s;
+pointer-events: none; white-space: nowrap;
+}
+.v-chip-wrap:hover .explain-badge { opacity: 1; }
+.explain-dot {
+font-family: ‘DM Mono’, monospace; font-size: 8px; letter-spacing: 0.04em;
+color: #52526a; background: #111114; border: 1px solid #2c2c36;
+border-radius: 3px; padding: 1px 4px; line-height: 1.4;
+}
+.explain-dot.hi { color: #7eb8a4; border-color: rgba(126,184,164,0.4); }
+.explain-dot.bass { color: #c8a96e; border-color: rgba(200,169,110,0.4); }
+.explain-dot.tgt  { color: #b07eb8; border-color: rgba(176,126,184,0.4); }
+
+/* Tier classes retained for scoring reference — visual presentation now driven by visualRole */
+.v-chip.tier-neutral    { opacity: 1; }
+.v-chip.tier-active     { opacity: 1; }
+.v-chip.tier-strong     { opacity: 1; }
+.v-chip.tier-mid        { opacity: 1; }
+.v-chip.tier-weak       { opacity: 1; }
+
+/* ── VISUAL GRAMMAR LAYER ────────────────────────────────────────────────────
+Every chip has exactly ONE visual role at a time.
+PRIMARY    = clear recommended next move
+CONTEXT    = harmonically related, visible but not urgent
+BACKGROUND = present but receded, not competing
+──────────────────────────────────────────────────────────────────────────── */
+.v-chip.vr-primary {
+opacity: 1;
+transform: scale(1.06);
+box-shadow: 0 0 0 1.5px rgba(200,169,110,0.45), 0 2px 8px rgba(0,0,0,0.35);
+border-color: rgba(200,169,110,0.5);
+transition: all 0.15s;
+}
+.v-chip.vr-context {
+opacity: 0.82;
+transform: scale(1.0);
+box-shadow: none;
+transition: all 0.15s;
+}
+.v-chip.vr-background {
+opacity: 0.28;
+transform: scale(0.97);
+box-shadow: none;
+transition: all 0.15s;
+}
+/* Active (currently selected) chip always full presence regardless of role */
+.v-chip.active { opacity: 1 !important; transform: scale(1.0) !important; }
+
+/* Star: hidden until wrap hover — never competes with the role signal */
+.star-btn { opacity: 0; transition: opacity 0.12s; }
+.v-chip-wrap:hover .star-btn { opacity: 1; }
+.star-btn.starred { opacity: 1; } /* starred chips always show their star */
+
+/* Explain badges: only shown on primary chips */
+.v-chip.vr-context ~ .explain-badge,
+.v-chip.vr-background ~ .explain-badge { display: none !important; }
+
+/* Glyphs suppressed on background chips — they add noise, not signal */
+.v-chip.vr-background .rub-glyph,
+.v-chip.vr-background .cluster-glyph { display: none; }
+
+.star-btn {
+position: absolute; top: -6px; right: -6px;
+width: 18px; height: 18px; border-radius: 50%;
+background: #18181d; border: 1px solid #2c2c36;
+color: #52526a; font-size: 10px; line-height: 1;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: all 0.1s; padding: 0; z-index: 2;
+}
+.star-btn:hover { border-color: #c8a96e; color: #c8a96e; }
+.star-btn.starred { background: rgba(200,169,110,0.15); border-color: #c8a96e; color: #c8a96e; }
+
+.shape-sec-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.shape-sec-row .sec { margin-bottom: 0; }
+.showall-btn {
+font-family: ‘DM Mono’, monospace; font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase;
+padding: 3px 9px; border-radius: 3px; cursor: pointer; transition: all 0.12s;
+border: 1px solid #2c2c36; background: none; color: #52526a;
+}
+.showall-btn:hover { border-color: #3a3a46; color: #a8a8c0; }
+.showall-btn.on { border-color: #c8a96e; color: #c8a96e; background: rgba(200,169,110,0.06); }
+
+.saved-toggle { font-family: ‘DM Mono’, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #52526a; cursor: pointer; padding: 6px 0 8px; display: flex; align-items: center; gap: 5px; border: none; background: none; }
+.saved-toggle:hover { color: #a8a8c0; }
+.saved-toggle .star-count { color: #c8a96e; }
+.saved-panel { display: none; background: #111114; border: 1px solid #2c2c36; border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
+.saved-panel.open { display: block; }
+.saved-panel-hdr { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid #2c2c36; }
+.saved-panel-title { font-family: ‘DM Mono’, monospace; font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: #52526a; }
+.saved-clear-btn { font-family: ‘DM Mono’, monospace; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; border: 1px solid #2c2c36; background: none; color: #52526a; cursor: pointer; }
+.saved-clear-btn:hover { border-color: #e07a7a; color: #e07a7a; }
+.saved-chips { display: flex; gap: 7px; flex-wrap: wrap; padding: 10px 14px; }
+.saved-empty { font-family: ‘DM Mono’, monospace; font-size: 10px; color: #52526a; font-style: italic; padding: 10px 14px; }
+.saved-chip-wrap { display: inline-flex; flex-direction: column; align-items: center; }
+.saved-chip-lbl { font-family: ‘DM Mono’, monospace; font-size: 7px; color: #52526a; text-align: center; margin-top: 2px; letter-spacing: 0.06em; }
+
+.n-fn     { color: #7eb8a4; }
+.n-rub    { color: #e07a7a; }
+.n-flt    { color: #c8a96e; }
+.n-qrt    { color: #b07eb8; }
+.n-def    { color: #a8a8c0; }
+
+.holding { background: #18181d; border: 1px solid #2c2c36; border-radius: 8px; padding: 11px 16px; display: flex; align-items: center; gap: 10px; min-height: 50px; }
+.holding-lbl { font-family: ‘DM Mono’, monospace; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: #52526a; flex-shrink: 0; }
+.holding-notes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.h-chip { font-family: ‘DM Mono’, monospace; font-size: 15px; font-weight: 500; padding: 5px 12px; border-radius: 5px; background: #222229; border: 1px solid #3a3a46; color: #a8a8c0; }
+.h-chip.fn  { border-color: rgba(126,184,164,0.5); color: #7eb8a4; }
+.h-chip.rub { border-color: rgba(224,122,122,0.55); color: #e07a7a; position: relative; }
+.h-chip.rub::after { content: ‘〜’; font-size: 8px; position: absolute; top: -5px; right: -4px; color: #e07a7a; opacity: 0.7; line-height: 1; }
+.h-chip.cluster { border-color: rgba(232,147,90,0.55); color: #e8935a; position: relative; }
+.h-chip.cluster::after { content: ‘≋’; font-size: 8px; position: absolute; top: -5px; right: -4px; color: #e8935a; opacity: 0.7; line-height: 1; }
+.h-chip.flt { border-color: rgba(200,169,110,0.4); color: #c8a96e; }
+.h-chip.qrt { border-color: rgba(176,126,184,0.4); color: #b07eb8; }
+.h-plus  { font-family: ‘DM Mono’, monospace; font-size: 11px; color: #52526a; }
+.h-empty { font-family: ‘DM Mono’, monospace; font-size: 11px; color: #52526a; font-style: italic; }
+
+.bass-section { display: flex; flex-direction: column; gap: 8px; }
+.bass-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.bass-btn {
+font-family: ‘DM Mono’, monospace; font-size: 17px; font-weight: 500;
+width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+background: #18181d; border: 1px solid #3a3a46;
+color: #a8a8c0; border-radius: 8px; cursor: pointer; transition: all 0.1s;
+}
+.bass-btn:hover:not(.off) { border-color: #c8a96e; color: #c8a96e; background: rgba(200,169,110,0.07); }
+.bass-btn.selected    { border-color: #c8a96e; background: rgba(200,169,110,0.12); color: #e8c98e; }
+.bass-btn.was-correct { border-color: #7eb8a4; background: rgba(126,184,164,0.12); color: #7eb8a4; }
+.bass-btn.was-wrong   { border-color: #e07a7a; background: rgba(224,122,122,0.1);  color: #e07a7a; }
+.bass-btn.off { opacity: 0.22; cursor: default; pointer-events: none; }
+
+.result-card { background: #111114; border: 1px solid #2c2c36; border-radius: 12px; overflow: hidden; }
+.result-body { padding: 22px 20px; min-height: 144px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.res-hint  { font-family: ‘DM Mono’, monospace; font-size: 10px; color: #52526a; letter-spacing: 0.06em; }
+.res-chord { font-family: ‘Syne’, ‘Helvetica Neue’, Arial, sans-serif; font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; transition: filter 0.18s, opacity 0.18s; color: #52526a; }
+.res-chord.ground  { color: #7eb8a4; }
+.res-chord.float   { color: #c8a96e; }
+.res-chord.tension { color: #e07a7a; }
+.res-chord.quartal { color: #b07eb8; }
+.res-chord.correct { color: #7eb8a4 !important; }
+.res-chord.wrong   { color: #e07a7a !important; }
+.res-feel  { font-family: ‘DM Mono’, monospace; font-size: 11px; letter-spacing: 0.06em; margin-top: 2px; transition: filter 0.18s, opacity 0.18s; color: #52526a; }
+.res-notes { font-family: ‘DM Mono’, monospace; font-size: 11px; color: #a8a8c0; margin-top: 4px; transition: filter 0.18s, opacity 0.18s; }
+.res-tension { font-family: ‘DM Mono’, monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; margin-top: 4px; display: inline-block; transition: filter 0.18s, opacity 0.18s; }
+.res-tension.stable  { background: rgba(126,184,164,0.1); color: #7eb8a4; }
+.res-tension.motion  { background: rgba(200,169,110,0.1); color: #c8a96e; }
+.res-tension.tension { background: rgba(224,122,122,0.1); color: #e07a7a; }
+.res-cat { font-family: ‘DM Mono’, monospace; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 6px; opacity: 0.6; }
+
+.blurred    { filter: blur(10px); opacity: 0.2; user-select: none; pointer-events: none; }
+.blurred-sm { filter: blur(6px);  opacity: 0.2; user-select: none; pointer-events: none; }
+
+.result-actions { display: flex; gap: 10px; padding: 0 20px 20px; }
+.btn { font-family: ‘DM Mono’, monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 13px 16px; border-radius: 6px; cursor: pointer; transition: all 0.1s; border: 1px solid; }
+.btn-reveal { flex: 1; background: rgba(200,169,110,0.07); border-color: rgba(200,169,110,0.3); color: #c8a96e; }
+.btn-reveal:hover:not(:disabled) { background: rgba(200,169,110,0.14); }
+.btn-reveal:disabled { opacity: 0.2; cursor: default; }
+.btn-got  { flex: 1; background: rgba(126,184,164,0.07); border-color: rgba(126,184,164,0.3); color: #7eb8a4; display: none; }
+.btn-got:hover  { background: rgba(126,184,164,0.14); }
+.btn-miss { flex: 1; background: rgba(224,122,122,0.05); border-color: rgba(224,122,122,0.25); color: #e07a7a; display: none; }
+.btn-miss:hover { background: rgba(224,122,122,0.1); }
+
+.streak-row  { display: flex; align-items: center; justify-content: flex-end; padding: 0 0 4px; }
+.streak-dots { display: flex; gap: 4px; }
+.sdot { width: 6px; height: 6px; border-radius: 50%; background: #2c2c36; transition: background 0.2s; }
+.sdot.on { background: #c8a96e; }
+
+.ref-toggle { font-family: ‘DM Mono’, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #52526a; cursor: pointer; padding: 10px 0 6px; display: flex; align-items: center; gap: 6px; border: none; background: none; margin-top: 2px; }
+.ref-toggle:hover { color: #a8a8c0; }
+.ref-panel { display: none; background: #111114; border: 1px solid #2c2c36; border-radius: 8px; overflow: hidden; overflow-x: auto; margin-bottom: 20px; }
+.ref-panel.open { display: block; }
+.ref-table { width: 100%; border-collapse: collapse; min-width: 360px; }
+.ref-table th { font-family: ‘DM Mono’, monospace; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: #52526a; padding: 8px 12px; border-bottom: 1px solid #2c2c36; background: #18181d; text-align: left; white-space: nowrap; }
+.ref-table td { font-family: ‘DM Mono’, monospace; font-size: 11px; padding: 8px 12px; border-bottom: 1px solid #2c2c36; vertical-align: middle; white-space: nowrap; color: #a8a8c0; }
+.ref-table tr:last-child td { border-bottom: none; }
+.ref-table tr:hover td { background: #18181d; }
+.td-bass { color: #a8a8c0; font-weight: 500; width: 28px; }
+.td-chord { font-weight: 500; color: #eeeef2; }
+.td-feel { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: #52526a; }
+.td-dir   { font-size: 9px; color: #52526a; }
+.td-notes { color: #52526a; font-size: 10px; }
+.td-ten   { font-size: 9px; }
+.td-ten.stable { color: #7eb8a4; } .td-ten.motion { color: #c8a96e; } .td-ten.tension { color: #e07a7a; }
+.td-rub { color: #e07a7a !important; }
+
+/* MOTION TAB */
+.motion-seq { display: flex; flex-direction: column; gap: 12px; }
+.motion-chord-card { background: #18181d; border: 1px solid #2c2c36; border-radius: 10px; overflow: hidden; }
+.motion-chord-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 8px; border-bottom: 1px solid #2c2c36; }
+.motion-chord-name { font-family: ‘Syne’, ‘Helvetica Neue’, Arial, sans-serif; font-size: 22px; font-weight: 800; color: #eeeef2; }
+.motion-chord-name.empty { color: #52526a; font-size: 14px; font-style: italic; font-family: ‘DM Mono’, monospace; }
+.motion-chord-feel { font-family: ‘DM Mono’, monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #52526a; }
+.motion-notes-row { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px; align-items: center; }
+.mn {
+font-family: ‘DM Mono’, monospace; font-size: 13px; font-weight: 500;
+padding: 5px 10px; border-radius: 5px;
+display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 36px;
+transition: opacity 0.2s;
+}
+.mn.bass         { background: #222229; border: 1px solid #3a3a46; color: #a8a8c0; }
+.mn.functional   { background: rgba(126,184,164,0.12); border: 1px solid rgba(126,184,164,0.4); color: #7eb8a4; }
+.mn.survivor     { background: #222229; border: 2px solid #3a3a46; color: #a8a8c0; }
+.mn.pedal-primary   { background: rgba(176,126,184,0.18); border: 2px solid #b07eb8; color: #b07eb8; box-shadow: 0 0 8px rgba(176,126,184,0.3); }
+.mn.pedal-secondary { background: rgba(176,126,184,0.07); border: 2px dashed rgba(176,126,184,0.5); color: rgba(176,126,184,0.7); }
+.mn.pedal-resolved  { background: rgba(176,126,184,0.04); border: 1px dashed rgba(176,126,184,0.25); color: rgba(176,126,184,0.35); }
+.mn.moved        { background: #222229; border: 1px dashed #3a3a46; color: #52526a; }
+.mn-num { font-size: 7px; letter-spacing: 0.04em; opacity: 0.55; margin-top: 1px; }
+.mn-pedal-arc { font-size: 7px; color: rgba(176,126,184,0.6); letter-spacing: 0.03em; margin-top: 1px; }
+.pipe-sep { font-family: ‘DM Mono’, monospace; font-size: 12px; color: #3a3a46; align-self: center; }
+.motion-arrow-row { display: flex; justify-content: center; color: #52526a; font-size: 16px; padding: 2px 0; }
+.motion-legend { display: flex; gap: 10px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-family: ‘DM Mono’, monospace; font-size: 9px; color: #52526a; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.legend-dot.functional { background: rgba(126,184,164,0.2); border: 1px solid #7eb8a4; }
+.legend-dot.survivor   { background: #222229; border: 2px solid #3a3a46; }
+.legend-dot.pedal-p    { background: rgba(176,126,184,0.2); border: 2px solid #b07eb8; }
+.legend-dot.pedal-s    { background: rgba(176,126,184,0.07); border: 2px dashed rgba(176,126,184,0.5); }
+.legend-dot.pedal-res  { background: rgba(176,126,184,0.04); border: 1px dashed rgba(176,126,184,0.25); }
+.legend-dot.moved      { background: #222229; border: 1px dashed #3a3a46; }
+.motion-ctrl-row { display: flex; gap: 6px; align-items: center; }
+.motion-add-btn {
+flex: 1; font-family: ‘DM Mono’, monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+padding: 11px 16px; border-radius: 6px; cursor: pointer; transition: all 0.1s;
+border: 1px dashed #3a3a46; background: none; color: #52526a;
+}
+.motion-add-btn:hover:not(:disabled) { border-color: #c8a96e; color: #c8a96e; }
+.motion-add-btn:disabled { opacity: 0.2; cursor: default; }
+.motion-sm-btn {
+font-family: ‘DM Mono’, monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
+padding: 6px 12px; border-radius: 4px; cursor: pointer; transition: all 0.1s;
+border: 1px solid #2c2c36; background: none; color: #52526a; white-space: nowrap;
+}
+.motion-sm-btn:hover:not(:disabled) { border-color: #3a3a46; color: #a8a8c0; }
+.motion-sm-btn:disabled { opacity: 0.2; cursor: default; }
+.motion-sm-btn.danger:hover:not(:disabled) { border-color: #e07a7a; color: #e07a7a; }
+.motion-preview {
+background: #111114; border: 1px solid #2c2c36; border-radius: 8px;
+padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px;
+}
+.preview-chord { font-family: ‘Syne’, ‘Helvetica Neue’, Arial, sans-serif; font-size: 20px; font-weight: 800; color: #eeeef2; }
+.preview-chord.empty { color: #52526a; font-size: 12px; font-family: ‘DM Mono’, monospace; font-weight: 400; font-style: italic; }
+.preview-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.preview-tag { font-family: ‘DM Mono’, monospace; font-size: 9px; padding: 2px 7px; border-radius: 3px; }
+.preview-tag.stable  { background: rgba(126,184,164,0.1); color: #7eb8a4; }
+.preview-tag.motion  { background: rgba(200,169,110,0.1); color: #c8a96e; }
+.preview-tag.tension { background: rgba(224,122,122,0.1); color: #e07a7a; }
+.preview-tag.notes   { background: #222229; color: #52526a; }
+.motion-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+
+@media (max-width: 400px) {
+.res-chord { font-size: 30px; }
+.h-chip { font-size: 13px; padding: 4px 9px; }
+.bass-btn { width: 50px; height: 50px; font-size: 15px; }
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-title">Reflex Driller</div>
+      <div class="hdr-sub" id="hdrSub">C minor hex</div>
+    </div>
+    <div class="score-row">
+      <div class="sc"><span class="sc-val c" id="scC">0</span><span>got</span></div>
+      <div class="sc"><span class="sc-val w" id="scW">0</span><span>miss</span></div>
+      <div class="sc"><span class="sc-val s" id="scS">0</span><span>streak</span></div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('drill',this)">Drill</button>
+    <button class="tab-btn" onclick="showTab('motion',this)">Motion</button>
+  </div>
+
+  <!-- DRILL TAB -->
+
+  <div class="tab-panel active" id="tab-drill">
+    <div>
+      <div class="sec">Root</div>
+      <div class="key-row" id="keyRow-d"></div>
+    </div>
+    <div>
+      <div class="sec">Category</div>
+      <div class="cat-row" id="catRow-d"></div>
+    </div>
+    <div>
+      <div class="sec">Max Spread</div>
+      <div class="spread-slider-wrap">
+        <div class="spread-slider-row">
+          <input type="range" class="spread-slider" id="spreadSlider-d" min="2" max="10" value="10"
+            oninput="setSpread(parseInt(this.value),'d')">
+          <span class="spread-val" id="spreadVal-d">all</span>
+        </div>
+        <div class="spread-labels"><span>tight</span><span>mid</span><span>open</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec">Mode</div>
+      <div class="seg-row">
+        <button class="seg-btn mode active" onclick="setMode('explore',this)">Explore</button>
+        <button class="seg-btn mode" onclick="setMode('guess',this)">Guess</button>
+      </div>
+    </div>
+    <div>
+      <div class="shape-sec-row">
+        <div class="sec">Shape</div>
+      </div>
+      <button class="saved-toggle" onclick="toggleSaved()" id="savedToggle">
+        <span id="savedArrow">▶</span> saved shapes <span class="star-count" id="savedCount"></span>
+      </button>
+      <div class="saved-panel" id="savedPanel">
+        <div class="saved-panel-hdr">
+          <span class="saved-panel-title">Starred shapes</span>
+          <button class="saved-clear-btn" onclick="clearSaved()">clear all</button>
+        </div>
+        <div id="savedChips"></div>
+      </div>
+      <div class="palette-chips" id="palette-d"></div>
+    </div>
+    <div class="holding" id="holding-d">
+      <span class="holding-lbl">Holding</span>
+      <div class="holding-notes" id="holdNotes-d"><span class="h-empty">no shape selected</span></div>
+    </div>
+    <div class="bass-section">
+      <div class="sec" id="bassLabel-d">Move the bass</div>
+      <div class="bass-grid" id="bassGrid-d"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-body">
+        <div class="res-hint" id="hint-d">Pick a shape, then a bass note</div>
+        <div class="res-chord" id="chord-d">—</div>
+        <div class="res-feel"  id="feel-d"></div>
+        <div class="res-notes" id="notes-d"></div>
+        <div class="res-tension" id="tension-d" style="display:none"></div>
+        <div class="res-cat" id="rescat-d"></div>
+      </div>
+      <div class="result-actions" id="guessActions" style="display:none">
+        <button class="btn btn-reveal" id="btnReveal" onclick="doReveal()">Reveal</button>
+        <button class="btn btn-got" id="btnGot" onclick="doGot()">Got it ✓</button>
+        <button class="btn btn-miss" id="btnMiss" onclick="doMiss()">Missed ✗</button>
+      </div>
+    </div>
+    <div class="streak-row" id="streakRow" style="display:none">
+      <div class="streak-dots" id="streakDots"></div>
+    </div>
+    <button class="ref-toggle" onclick="toggleRef()">
+      <span id="refArrow">▶</span> all outcomes for this shape
+    </button>
+    <div class="ref-panel" id="refPanel">
+      <table class="ref-table" id="refTable"></table>
+    </div>
+  </div>
+
+  <!-- MOTION TAB -->
+
+  <div class="tab-panel" id="tab-motion">
+    <div>
+      <div class="sec">Root</div>
+      <div class="key-row" id="keyRow-m"></div>
+    </div>
+    <div>
+      <div class="sec">Category</div>
+      <div class="cat-row" id="catRow-m"></div>
+    </div>
+    <div>
+      <div class="sec">Max Spread</div>
+      <div class="spread-slider-wrap">
+        <div class="spread-slider-row">
+          <input type="range" class="spread-slider" id="spreadSlider-m" min="2" max="10" value="10"
+            oninput="setSpread(parseInt(this.value),'m')">
+          <span class="spread-val" id="spreadVal-m">all</span>
+        </div>
+        <div class="spread-labels"><span>tight</span><span>mid</span><span>open</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="shape-sec-row">
+        <div class="sec">Shape</div>
+      </div>
+      <div class="palette-chips" id="palette-m"></div>
+    </div>
+    <div class="holding" id="holding-m">
+      <span class="holding-lbl">Holding</span>
+      <div class="holding-notes" id="holdNotes-m"><span class="h-empty">no shape selected</span></div>
+    </div>
+    <div class="bass-section">
+      <div class="sec">Pick bass note to add to sequence</div>
+      <div class="bass-grid" id="bassGrid-m"></div>
+    </div>
+    <div>
+      <div class="sec">Preview</div>
+      <div class="motion-preview" id="motionPreview">
+        <span class="preview-chord empty">Pick shape + bass</span>
+        <div class="preview-meta"></div>
+      </div>
+    </div>
+    <div>
+      <div class="motion-top-row">
+        <div class="sec" style="margin-bottom:0">Sequence</div>
+      </div>
+      <div class="motion-seq" id="motionSeq">
+        <div class="motion-chord-card">
+          <div class="motion-chord-head">
+            <span class="motion-chord-name empty">No chords yet</span>
+            <span class="motion-chord-feel">Pick shape + bass to begin</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="motion-ctrl-row">
+      <button class="motion-add-btn" id="motionAddBtn" disabled onclick="mAddChord()">+ Add to sequence</button>
+      <button class="motion-sm-btn" id="motionUndoBtn" disabled onclick="mUndo()">Undo</button>
+      <button class="motion-sm-btn" id="motionRedoBtn" disabled onclick="mRedo()">Redo</button>
+      <button class="motion-sm-btn danger" onclick="mClear()">Clear</button>
+    </div>
+    <div>
+      <div class="sec">Legend</div>
+      <div class="motion-legend">
+        <div class="legend-item"><div class="legend-dot functional"></div>Functional (b3/b7)</div>
+        <div class="legend-item"><div class="legend-dot survivor"></div>Common tone</div>
+        <div class="legend-item"><div class="legend-dot pedal-p"></div>Pedal (top)</div>
+        <div class="legend-item"><div class="legend-dot pedal-s"></div>Pedal (inner)</div>
+        <div class="legend-item"><div class="legend-dot pedal-res"></div>Pedal resolved</div>
+        <div class="legend-item"><div class="legend-dot moved"></div>Moved / New</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CHROMATIC ─────────────────────────────────────────────────────────────────
+var CHR = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function tr(root, semis) { return CHR[(CHR.indexOf(root) + semis + 120) % 12]; }
+function semisFromTo(a, b) { return (CHR.indexOf(b) - CHR.indexOf(a) + 120) % 12; }
+
+// Minor hexatonic pool offsets from root
+var POOL = [0,3,5,7,10,2]; // 1 b3 4 5 b7 9
+
+// ── RUB DETECTION (index-order / voicing-order) ───────────────────────────────
+// Rub = two notes ADJACENT in the semis array whose pitch distance is exactly 1 semitone.
+// Operates in POOL-index order (not pitch-sorted order).
+// Returns array of mod-12 offsets that are part of a rub pair, or empty array.
+function getRubOffsets(semis) {
+  var rubOffsets = {};
+  for (var i = 0; i < semis.length - 1; i++) {
+    var a = semis[i] % 12;
+    var b = semis[i+1] % 12;
+    var diff = Math.abs(a - b);
+    // Handle wrap-around (e.g. 11 and 0)
+    if (diff === 1 || diff === 11) {
+      rubOffsets[a] = true;
+      rubOffsets[b] = true;
+    }
+  }
+  return rubOffsets; // object keyed by mod-12 offset
+}
+
+function hasRub(semis) {
+  return Object.keys(getRubOffsets(semis)).length > 0;
+}
+
+// ── CLUSTER DETECTION (pitch-interval graph) ──────────────────────────────────
+// Cluster = connected component of ≥2 stepwise edges (m2 or M2) sharing a node,
+// in PITCH SPACE (not voicing order).
+// A stepwise edge = two notes whose pitch distance is 1 or 2 semitones.
+// Not fully reducible to tertian (not all notes explainable as stacked 3rds).
+function getClusterInfo(semis) {
+  // Operate on ACTUAL voicing semitones (ascending intervals from lowest note),
+  // NOT mod-12 pitch classes. This prevents octave-wrap false edges like
+  // C(0) and Bb(10) appearing adjacent because |0-10|=10 wraps to 2.
+  // semis is already ascending (e.g. [0,2,3,5,10] for C D Eb F Bb).
+  // Adjacent in pitch space means actual difference ≤ 2 semitones.
+  if (semis.length < 3) return { isCluster: false, clusterOffsets: {} };
+
+  // Build adjacency using actual semitone distances (no mod-12 wrap)
+  var edges = [];
+  for (var i = 0; i < semis.length; i++) {
+    for (var j = i + 1; j < semis.length; j++) {
+      var diff = semis[j] - semis[i]; // always positive since semis is ascending
+      if (diff <= 2) {
+        edges.push([i, j, diff]);
+      }
+    }
+  }
+
+  // Find connected components of stepwise graph
+  var adj = {};
+  semis.forEach(function(_, i){ adj[i] = []; });
+  edges.forEach(function(e){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+
+  var visited = {};
+  var maxComponent = [];
+  semis.forEach(function(_, start){
+    if (visited[start]) return;
+    var component = [], queue = [start];
+    while (queue.length) {
+      var node = queue.shift();
+      if (visited[node]) continue;
+      visited[node] = true;
+      component.push(node);
+      adj[node].forEach(function(nb){ if(!visited[nb]) queue.push(nb); });
+    }
+    if (component.length > maxComponent.length) maxComponent = component;
+  });
+
+  var edgesInComponent = edges.filter(function(e){
+    return maxComponent.indexOf(e[0]) !== -1 && maxComponent.indexOf(e[1]) !== -1;
+  });
+
+  var isCluster = maxComponent.length >= 3 && edgesInComponent.length >= 2;
+
+  // clusterOffsets keyed by mod-12 pitch class of each note in the cluster component.
+  // Used by noteSpans/renderHolding via rootOff lookup.
+  var clusterOffsets = {};
+  if (isCluster) {
+    maxComponent.forEach(function(i){ clusterOffsets[semis[i] % 12] = true; });
+  }
+
+  return { isCluster: isCluster, clusterOffsets: clusterOffsets };
+}
+
+function hasCluster(semis) {
+  return getClusterInfo(semis).isCluster;
+}
+
+// Compute cluster info for rendering given actual note names and pool root.
+// Returns {isCluster, clusterNoteSet} where clusterNoteSet is a Set of note name strings.
+// Called at render time so root is known and no offset translation is needed.
+function clusterForShape(shape, root) {
+  var notes = shapeNotes(shape, root);
+  var n = notes.length;
+  if (n < 3) return { isCluster: false, clusterNoteSet: {} };
+
+  // Compute actual pitch values for each note (semitone from root, in voicing order)
+  var pitches = notes.map(function(note) {
+    // Use voiceOff as pitch proxy — voicing-order semitone from lowest
+    return (semisFromTo(root, note) - shape.lowestOffset + 120) % 12;
+  });
+
+  // Build adjacency on actual ascending semitone distances
+  // Re-sort pitches for distance computation but track original indices
+  var indexed = pitches.map(function(p, i) { return {p: p, i: i}; });
+  indexed.sort(function(a, b) { return a.p - b.p; });
+
+  var edges = [];
+  for (var a = 0; a < indexed.length; a++) {
+    for (var b = a + 1; b < indexed.length; b++) {
+      var diff = indexed[b].p - indexed[a].p;
+      if (diff <= 2) edges.push([indexed[a].i, indexed[b].i]);
+    }
+  }
+
+  var adj = {};
+  notes.forEach(function(_, i) { adj[i] = []; });
+  edges.forEach(function(e) { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+
+  var visited = {}, maxComp = [];
+  notes.forEach(function(_, start) {
+    if (visited[start]) return;
+    var comp = [], queue = [start];
+    while (queue.length) {
+      var node = queue.shift();
+      if (visited[node]) continue;
+      visited[node] = true; comp.push(node);
+      adj[node].forEach(function(nb) { if (!visited[nb]) queue.push(nb); });
+    }
+    if (comp.length > maxComp.length) maxComp = comp;
+  });
+
+  var edgesInComp = edges.filter(function(e) {
+    return maxComp.indexOf(e[0]) !== -1 && maxComp.indexOf(e[1]) !== -1;
+  });
+
+  var isCluster = maxComp.length >= 3 && edgesInComp.length >= 2;
+  var clusterNoteSet = {};
+  if (isCluster) {
+    maxComp.forEach(function(i) { clusterNoteSet[notes[i]] = true; });
+  }
+  return { isCluster: isCluster, clusterNoteSet: clusterNoteSet };
+}
+
+// ── CLASSIFICATION — DOMINANT STRUCTURE MODEL ────────────────────────────────
+//
+// Three UI categories: stable | color | open
+// Three structural tags (internal): tertian | quartal | cluster
+//
+// RULES (strict order, first match wins):
+//   1. STABLE  — complete tertian structure (root+3rd+5th on any note as root)
+//                AND no stepwise insertion disrupting that structure
+//   2. COLOR   — stepwise cluster ≥3 notes (1–2 semitone links), OR
+//                any set not stable/open that has harmonic density
+//   3. OPEN    — default: sparse, no dominant structure
+//
+// Structural tags are computed independently and stored on each shape.
+// They affect rendering badges and ranking only, never UI category.
+//
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── TAG: TERTIAN ──────────────────────────────────────────────────────────────
+// A triad or 7th shell exists (root+3rd+5th on any note as root).
+// No disruption check — disruption is handled by the cluster gate in categorize().
+function tagTertian(mods) {
+  for (var r = 0; r < mods.length; r++) {
+    var root = mods[r];
+    var iv = mods.map(function(m){ return (m-root+12)%12; });
+    var has3 = iv.indexOf(3)!==-1 || iv.indexOf(4)!==-1;
+    var has5 = iv.indexOf(6)!==-1 || iv.indexOf(7)!==-1 || iv.indexOf(8)!==-1;
+    if (has3 && has5) return true;
+  }
+  return false;
+}
+
+// ── CLUSTER CONDITION ─────────────────────────────────────────────────────────
+// TRUE if EITHER condition holds:
+//   1. DENSITY COUNT: >= 2 adjacency pairs in sorted pitch space with interval <= 2 semitones.
+//   OR
+//   2. STEPWISE CHAIN: any 3 consecutive sorted notes all <= 2 semitones apart.
+// Purely geometric — no harmonic interpretation.
+function clusterCondition(mods) {
+  var sorted = mods.slice().sort(function(a,b){ return a-b; });
+  var pairs = 0;
+  for (var i = 0; i < sorted.length - 1; i++) {
+    if (sorted[i+1] - sorted[i] <= 2) pairs++;
+  }
+  if (pairs >= 2) return true;
+  for (var i = 0; i < sorted.length - 2; i++) {
+    if (sorted[i+1] - sorted[i] <= 2 && sorted[i+2] - sorted[i+1] <= 2) return true;
+  }
+  return false;
+}
+
+// ── TAG: QUARTAL ──────────────────────────────────────────────────────────────
+// All notes form a strict +5 semitone chain (P4 only, no P5 shortcuts),
+// AND all pairwise intervals are consistent with that chain
+// (i.e. interval(chain[i],chain[j]) === (j-i)*5 mod 12 for all pairs).
+// This rejects sets where an inserted note happens to lie on a +5 path
+// but creates non-chain intervals with other members.
+var _qTagMemo = {};
+function tagQuartal(mods) {
+  if (mods.length < 3) return false;
+  var key = mods.slice().sort(function(a,b){return a-b;}).join(',');
+  if (_qTagMemo[key] !== undefined) return _qTagMemo[key];
+  var n = mods.length, chain = null;
+  function dfs(node, vis) {
+    if (chain) return;
+    if (vis.length === n) { chain = vis.slice(); return; }
+    var nx = (node+5)%12;
+    if (mods.indexOf(nx)!==-1 && vis.indexOf(nx)===-1) dfs(nx, vis.concat(nx));
+  }
+  mods.forEach(function(s){ if (!chain) dfs(s, [s]); });
+  if (!chain) { _qTagMemo[key] = false; return false; }
+  // Verify all pairwise intervals match chain prediction exactly
+  for (var i = 0; i < chain.length; i++) {
+    for (var j = i+1; j < chain.length; j++) {
+      var expected = ((j-i)*5) % 12;
+      var actual   = (chain[j]-chain[i]+12) % 12;
+      if (actual !== expected) { _qTagMemo[key] = false; return false; }
+    }
+  }
+  _qTagMemo[key] = true;
+  return true;
+}
+
+// ── TAG: CLUSTER ──────────────────────────────────────────────────────────────
+// ≥3 notes with a connected component of stepwise links (1–2 semitones).
+// Uses sorted pitch-class values (ascending, no octave wrap).
+function tagCluster(mods) {
+  if (mods.length < 3) return false;
+  var s = mods.slice().sort(function(a,b){return a-b;});
+  var n = s.length, adj = {}, vis = {}, best = 0;
+  for (var i = 0; i < n; i++) adj[i] = [];
+  for (var i = 0; i < n; i++) for (var j = i+1; j < n; j++) {
+    if (s[j]-s[i] <= 2) { adj[i].push(j); adj[j].push(i); }
+  }
+  for (var k = 0; k < n; k++) {
+    if (vis[k]) continue;
+    var sz = 0, q = [k];
+    while (q.length) {
+      var nd = q.shift(); if (vis[nd]) continue;
+      vis[nd]=true; sz++;
+      adj[nd].forEach(function(nb){ if(!vis[nb]) q.push(nb); });
+    }
+    if (sz > best) best = sz;
+  }
+  return best >= 3;
+}
+
+// ── CATEGORIZE ────────────────────────────────────────────────────────────────
+// Input: pitch-class mods array.
+// Returns UI category: 'stable' | 'color' | 'open'
+//
+// COLOR  = cluster condition is TRUE — always overrides tertian
+// STABLE = no cluster, but tertian exists
+// OPEN   = everything else
+function categorize(mods) {
+  if (clusterCondition(mods)) return 'color';
+  if (tagTertian(mods))       return 'stable';
+  return 'open';
+}
+
+// ── CIE-S1 FULL STACK IMPLEMENTATION ─────────────────────────────────────────
+//
+// PHASE 1 — OCTAVE EMBEDDING + STRETCH RULE + RELAXATION
+// PHASE 2 — ROOT SCORING + SLASH NAMING
+// PHASE 3 — STYLE SCORING (Glasper weighting)
+//
+// Source pool (C root): C(0) Eb(3) F(5) G(7) Bb(10) D(2)
+// All mod-12 offsets: [0, 2, 3, 5, 7, 10]
+//
+// OCTAVE EMBEDDING (Section 4):
+//   For each pitch-class subset P of size n:
+//   Each note can be placed in octave 0, 1, or 2 (absolute semitones 0-35).
+//   Generate all kᵢ ∈ {0,1,2} assignments, require sorted ascending,
+//   prune early if span > 14.
+//
+// STRETCH RULE (Section 5.2):
+//   For adjacent notes i, i+1 with interval d and finger distance f:
+//     valid if d ≤ 2
+//     OR (d ≤ 5 AND f ≤ 1)
+//     OR (stage ≥ 1 AND d ≤ 7 AND f ≤ 2)
+//   Span limits: 3-note ≤ 8, 4-note ≤ 11, 5-note ≤ 12
+//
+// ROOT SCORING (Section 9):
+//   For each note r in the voicing:
+//     score = +5 if has 3rd, +4 if has 7th, -1 if no 5th, -max(intervals)
+//   Best score = harmonic root.
+//   If lowest note ≠ harmonic root → slash notation: Root[quality]/Bass
+//
+// STYLE SCORING (Section 11, Glasper weighting):
+//   Lower score = better (more idiomatic).
+//   Rewards: 9th, 11th, 13th, m3+7, cluster, rub, top-note color tones,
+//            compact span. Penalizes: wide span, large hand.
+//
+// CATEGORIES: Tension(rub) > Quartal(P4,no3rd) > Ground(b3orb7) > Float
+//
+// ─────────────────────────────────────────────────────────────────────────────
+
+// SPAN LIMITS
+var SPAN_LIMITS = { 3: 8, 4: 11, 5: 12 };
+
+// PHASE 1A — OCTAVE EMBEDDING
+// Generate all ascending voicings of a pitch-class set via octave embedding.
+// Each note can occupy octave 0, 1, or 2. Returns {voicing, lowestOffset}[]
+// voicing = absolute ascending semitone array (not normalized to 0)
+function octaveEmbeddings(sortedMods, density) {
+  var results = [];
+  var n = sortedMods.length;
+  var limit = SPAN_LIMITS[density] || 12;
+
+  function recurse(idx, current) {
+    if (idx === n) {
+      // Check ascending
+      for (var i = 0; i < current.length - 1; i++) {
+        if (current[i] >= current[i+1]) return;
+      }
+      var span = current[current.length-1] - current[0];
+      if (span > limit) return;
+      results.push({
+        voicing: current.slice(),
+        lowestOffset: sortedMods[0], // will recalc below
+        span: span
+      });
+      return;
+    }
+    for (var oct = 0; oct <= 2; oct++) {
+      var val = sortedMods[idx] + oct * 12;
+      // Early prune: if already too wide
+      if (current.length > 0 && val - current[0] > limit) break;
+      if (current.length > 0 && val <= current[current.length-1]) continue;
+      recurse(idx + 1, current.concat(val));
+    }
+  }
+  recurse(0, []);
+  return results;
+}
+
+// PHASE 1B — STRETCH VALIDITY (CIE-S1 Section 5.2)
+// H = finger assignment {1..5}, strictly increasing, contiguous (stage 0)
+// d = interval between adjacent notes, f = finger distance
+function isValidStretch(voicing, stage) {
+  var n = voicing.length;
+  // Finger assignments: 1-indexed, contiguous starting from 1
+  // We use H[i] = i+1 (fingers 1,2,3,...n) — simplest contiguous assignment
+  // For non-contiguous we'd need to enumerate, but for stage 0/1 this covers it
+  for (var i = 0; i < n - 1; i++) {
+    var d = voicing[i+1] - voicing[i];
+    var f = 1; // adjacent fingers, contiguity enforced = f always 1 here
+    var valid = d <= 2 ||
+                (d <= 5 && f <= 1) ||
+                (stage >= 1 && d <= 7 && f <= 2);
+    if (!valid) return false;
+  }
+  return true;
+}
+
+function isValidSpan(voicing, density) {
+  return voicing[voicing.length-1] - voicing[0] <= (SPAN_LIMITS[density] || 12);
+}
+
+// Normalize a voicing to semis-from-lowest (starting at 0) and extract lowestOffset
+function normalizeVoicing(voicing, poolRoot) {
+  var base = voicing[0];
+  var norm = voicing.map(function(v){ return v - base; });
+  // lowestOffset = which pool note (mod 12) is at the bottom
+  var lowestOffset = base % 12;
+  return { semis: norm, lowestOffset: lowestOffset };
+}
+
+// PHASE 1C — GENERATE ALL PLAYABLE VOICINGS
+function generateAllShapes() {
+  var result = [];
+  var seenVoicings = {};
+
+  [3,4,5].forEach(function(density) {
+    var poolMods = POOL.map(function(s){ return s % 12; });
+    var subsets = [];
+    function combine(start, combo) {
+      if (combo.length === density) { subsets.push(combo.slice()); return; }
+      for (var i = start; i < poolMods.length; i++) combine(i+1, combo.concat(poolMods[i]));
+    }
+    combine(0, []);
+
+    subsets.forEach(function(mods) {
+      var sorted = mods.slice().sort(function(a,b){ return a-b; });
+
+      // Category and structural tags computed on raw pitch-class set before embedding.
+      var cat        = categorize(sorted);
+      var tagTert    = tagTertian(sorted);
+      var tagQua     = tagQuartal(sorted);
+      var tagClust   = tagCluster(sorted);
+
+      var embeddings = octaveEmbeddings(sorted, density);
+
+      embeddings.forEach(function(emb) {
+        var voicing = emb.voicing;
+
+        // Apply stretch rule (stage 0 first, stage 1 fallback)
+        var stage = 0;
+        if (!isValidStretch(voicing, 0)) {
+          stage = 1;
+          if (!isValidStretch(voicing, 1)) return; // skip
+        }
+        if (!isValidSpan(voicing, density)) return;
+
+        // Normalize
+        var norm = normalizeVoicing(voicing);
+        var semis = norm.semis;
+        var lowestOffset = norm.lowestOffset;
+
+        // Deduplicate by normalized semis + lowestOffset
+        var vKey = lowestOffset + ':' + semis.join(',');
+        if (seenVoicings[vKey]) return;
+        seenVoicings[vKey] = true;
+
+        // PHASE 3 — STYLE SCORE (lower = more idiomatic/Glasper)
+        var styleScore = computeStyleScore(semis, lowestOffset, cat);
+
+        result.push({
+          semis: semis,
+          pitchClasses: sorted,
+          lowestOffset: lowestOffset,
+          density: density,
+          span: semis[semis.length - 1],
+          stage: stage,
+          cat: cat,               // UI category: stable|color|open
+          tagTertian: tagTert,    // structural tag
+          tagQuartal: tagQua,     // structural tag
+          tagCluster: tagClust,   // structural tag
+          rubOffsets: getRubOffsets(semis),
+          styleScore: styleScore
+        });
+      });
+    });
+  });
+
+  // Note: ALL_SHAPES is unsorted — evaluateShapes() handles all ranking with live context
+  return result;
+}
+
+// PHASE 3 — STYLE SCORING (CIE-S1 Section 11, Glasper weighting)
+// Lower score = more idiomatic. All intervals computed mod 12 from lowest note.
+function computeStyleScore(semis, lowestOffset, cat) {
+  var mods = semis.map(function(s){ return (lowestOffset + s) % 12; });
+  var has = function(off){ return mods.indexOf(off) !== -1; };
+  var topMod = mods[mods.length - 1];
+  var span = semis[semis.length - 1];
+  var score = 0;
+
+  // Reward color extensions
+  if (has(2))  score -= 2.0;  // 9th
+  if (has(5))  score -= 1.5;  // 11th
+  if (has(9))  score -= 1.0;  // 13th
+  // Reward minor + 7th combo (core neo-soul)
+  if (has(3) && has(10)) score -= 2.5;
+  // Reward cluster and rub (Glasper color)
+  if (cat === 'color' || Object.keys(getRubOffsets(semis)).length) score -= 0.5;
+  // Reward top note being a color tone
+  if (topMod === 2)  score -= 1.5; // 9th on top
+  if (topMod === 5)  score -= 1.2; // 11th on top
+  if (topMod === 9)  score -= 1.0; // 13th on top
+  // Compact span is comfortable
+  if (span <= 7)  score -= 1.0;
+  // Wide span costs
+  if (span > 10) score += 1.5;
+  // Density cost (more notes = slight cost)
+  if (semis.length === 4) score -= 1.0;
+  if (semis.length === 5) score -= 0.5;
+
+  // Voicing texture score — inversion-aware ranking (does NOT affect category)
+  score += textureScore(semis, lowestOffset);
+
+  return score;
+}
+
+// ── TEXTURE SCORE ─────────────────────────────────────────────────────────────
+// Voicing-position-aware ranking signal. Lower = more float/idiomatic.
+// Operates on the ACTUAL EMBEDDED VOICING (semis array), not pitch-class set.
+// lowestOffset IS the bass pitch class (mod 12) — no root param needed.
+// Classification (Stable/Color/Open) is NEVER modified by this function.
+function textureScore(semis, lowestOffset) {
+  var n = semis.length;
+  var span = semis[n - 1];
+  var bassPC = lowestOffset % 12;
+  var topPC  = (lowestOffset + semis[n - 1]) % 12;
+  var score = 0.0;
+
+  // A. Bass function — scale degree of lowest note
+  if      (bassPC === 2)  score -= 2.0;  // 9th bass  (float)
+  else if (bassPC === 7)  score -= 1.5;  // 5th bass  (open)
+  else if (bassPC === 10) score -= 0.5;  // b7 bass
+  else if (bassPC === 3)  score += 0.5;  // b3 bass   (dark)
+
+  // B. Top note identity
+  if      (topPC === 2)  score -= 1.5;  // 9th on top
+  else if (topPC === 5)  score -= 1.2;  // 11th on top
+  else if (topPC === 9)  score -= 0.8;  // 13th on top
+  else if (topPC === 0)  score += 0.3;  // root on top (closed)
+  else if (topPC === 7)  score += 0.2;  // 5th on top  (closed)
+
+  // C. Cluster position — upper half = float/color, lower half = tension/mud
+  var midpoint = span * 0.5;
+  for (var i = 0; i < n - 1; i++) {
+    var gap = semis[i+1] - semis[i];
+    if (gap <= 2) {
+      var pairPos = (semis[i] + semis[i+1]) / 2.0;
+      score += (pairPos > midpoint) ? -1.0 : 0.5;
+    }
+  }
+
+  return score;
+}
+
+// ── VOICE LEADING SCORE ───────────────────────────────────────────────────────
+// Lower = smoother movement between two voicings.
+// Used by Motion tab sequence logic; not called during static shape generation.
+function voiceLeadingScore(prevSemis, currSemis) {
+  if (!prevSemis) return 0;
+  var score = 0;
+  var len = Math.min(prevSemis.length, currSemis.length);
+  for (var i = 0; i < len; i++) {
+    score += Math.abs(currSemis[i] - prevSemis[i]);
+  }
+  return score * 0.1; // smaller = smoother
+}
+
+// ── PEDAL SCORE ───────────────────────────────────────────────────────────────
+// Rewards held notes between consecutive voicings.
+// Used by Motion tab sequence logic; not called during static shape generation.
+function pedalScore(prevSemis, currSemis) {
+  if (!prevSemis) return 0;
+  var score = 0;
+  if (prevSemis[prevSemis.length - 1] === currSemis[currSemis.length - 1]) score -= 1.0; // top pedal
+  if (prevSemis[0] === currSemis[0]) score -= 0.5; // bass pedal
+  return score;
+}
+
+// ── TARGET SCORE ─────────────────────────────────────────────────────────────
+// Distance from current shape to explicit target voicing (set via Motion tab).
+// Lower = closer to target = better.
+// Scaled lightly (0.08) so it biases without overriding style/texture/voice-leading.
+// Returns 0 when no target is set.
+function targetScore(currSemis, targetSemis) {
+  if (!targetSemis) return 0;
+  var len = Math.min(currSemis.length, targetSemis.length);
+  var total = 0;
+  for (var i = 0; i < len; i++) {
+    total += Math.abs(currSemis[i] - targetSemis[i]);
+  }
+  return total * 0.08;
+}
+
+// ── WORKING MEMORY FOUNDATION ────────────────────────────────────────────────
+// Phrase-aware history windowing and memory state derivation.
+// These are utility/foundation functions — they do not change scoring formulas.
+
+// Bounded phrase window — last 5 voicings only.
+// Prevents distant history from contaminating immediate continuity scoring.
+function getPhraseHistory(history) {
+  return history.slice(-5);
+}
+
+// Temporal decay weight — most recent = 1.0, each step back multiplies by 0.75.
+// Not yet wired into scoring; ready for Phase 3 memory-state-driven scoring.
+function getDecayWeight(index, length) {
+  return Math.pow(0.75, (length - 1 - index));
+}
+
+// Derived memory descriptor from phrase window.
+// Summarizes recent phrase tendencies as three scalar signals:
+//   motion   — average bass movement between consecutive voicings
+//   density  — average note count across the phrase
+//   register — average bass register (lowestOffset) across the phrase
+// Not yet used in scoring; foundation for Phase 3.
+function buildMemoryState(phraseHistory) {
+  if (!phraseHistory || phraseHistory.length === 0) {
+    return { motion: 0, density: 0, register: 0 };
+  }
+  var motion = 0, density = 0, register = 0;
+  for (var i = 1; i < phraseHistory.length; i++) {
+    var prev = phraseHistory[i - 1];
+    var curr = phraseHistory[i];
+    motion  += Math.abs((curr.lowestOffset || 0) - (prev.lowestOffset || 0));
+    density += curr.semis ? curr.semis.length : 0;
+    register += (curr.lowestOffset || 0);
+  }
+  var len = phraseHistory.length;
+  return {
+    motion:   motion   / len,
+    density:  density  / len,
+    register: register / len
+  };
+}
+
+var ALL_SHAPES = generateAllShapes();
+
+// Filter shapes by category and max spread — classification/spread only, no sorting.
+// Sorting is handled exclusively by evaluateShapes().
+function filterShapes(cat, maxSpread) {
+  return ALL_SHAPES.filter(function(s) {
+    if (cat !== 'all' && s.cat !== cat) return false;
+    if (s.span > maxSpread) return false;
+    return true;
+  });
+}
+
+// ── SIMILARITY SCORE ─────────────────────────────────────────────────────────
+// How harmonically similar is candidateSemis to activeSemis?
+// Lower = more similar = ranked higher (consistent with lower-is-better).
+// Two signals: shared pitch-class overlap (primary) + voice-leading distance (secondary).
+// Returns 0 when no active shape exists.
+function similarityScore(activeSemis, activeLowest, candidateSemis, candidateLowest) {
+  if (!activeSemis) return 0;
+
+  // Pitch-class overlap: count shared mod-12 pitch classes
+  var activePCs   = activeSemis.map(function(s){ return (activeLowest + s) % 12; });
+  var candidatePCs = candidateSemis.map(function(s){ return (candidateLowest + s) % 12; });
+  var shared = 0;
+  activePCs.forEach(function(pc){ if (candidatePCs.indexOf(pc) !== -1) shared++; });
+  var overlapScore = -shared * 0.6; // more overlap = lower (better) score
+
+  // Voice-leading distance (reuses existing function logic inline)
+  var len = Math.min(activeSemis.length, candidateSemis.length);
+  var vlDist = 0;
+  for (var i = 0; i < len; i++) vlDist += Math.abs(candidateSemis[i] - activeSemis[i]);
+  var vlScore = vlDist * 0.05; // smaller distance = lower score (better)
+
+  return overlapScore + vlScore;
+}
+
+// ── VOICING AFFINITY ─────────────────────────────────────────────────────────
+// Relationship score between active voicing (shape+bass) and a candidate shape.
+// Returns {score, reasons} — reasons for future explanation layer.
+// Lower score = more related = ranked higher.
+function computeVoicingAffinity(activeSemis, activeLowest, activeBassPC, candSemis, candLowest) {
+  var reasons = { shapeMatch: 0, bassFit: 0, voiceLeading: 0, harmonicDensity: 0 };
+  if (!activeSemis) return { score: 0, reasons: reasons };
+
+  var activePCs = activeSemis.map(function(s){ return (activeLowest + s) % 12; });
+  var candPCs   = candSemis.map(function(s){ return (candLowest + s) % 12; });
+  var shared = 0;
+  activePCs.forEach(function(pc){ if (candPCs.indexOf(pc) !== -1) shared++; });
+  reasons.shapeMatch = shared;
+  var shapeScore = -shared * 0.5;
+
+  var bassScore = 0;
+  if (activeBassPC !== null && activeBassPC !== undefined) {
+    var bassInCand   = candPCs.indexOf(activeBassPC) !== -1;
+    var bassInActive = activePCs.indexOf(activeBassPC) !== -1;
+    reasons.bassFit = bassInCand ? 1 : 0;
+    if (bassInCand)    bassScore -= 0.8;
+    if (!bassInActive) bassScore += 0.3;
+  }
+
+  var len = Math.min(activeSemis.length, candSemis.length);
+  var vlDist = 0;
+  for (var i = 0; i < len; i++) vlDist += Math.abs(candSemis[i] - activeSemis[i]);
+  reasons.voiceLeading = vlDist;
+  var vlScore = vlDist * 0.04;
+
+  var densityDiff = Math.abs(activeSemis.length - candSemis.length);
+  reasons.harmonicDensity = densityDiff;
+  var densityScore = densityDiff * 0.15;
+
+  return { score: shapeScore + bassScore + vlScore + densityScore, reasons: reasons };
+}
+
+// ── EVALUATE SHAPES ──────────────────────────────────────────────────────────
+// Single ranking entry point. Applies all scoring signals with live context.
+// context.cat    = category filter string ('stable'|'color'|'open'|'all')
+// context.spread = max span in semitones
+// context.history = VOICING_HISTORY array (last entry = most recent selection)
+//
+// Returns filtered shapes sorted ascending by total score (lower = better).
+// This is the ONLY place sorting happens. No other function may sort shapes.
+function evaluateShapes(context) {
+  var cat          = context.cat    || 'all';
+  var spread       = context.spread != null ? context.spread : 12;
+  var history      = context.history || [];
+  var tgtSemis     = TARGET_STATE.voicing ? TARGET_STATE.voicing.semis : null;
+
+  // Phrase window: last 5 voicings only — prevents stale history contamination
+  var phraseHistory = getPhraseHistory(history);
+  var prevSemis     = phraseHistory.length ? phraseHistory[phraseHistory.length - 1].semis : null;
+
+  // Memory state descriptor — not yet wired into scoring, ready for Phase 3
+  var memoryState = buildMemoryState(phraseHistory);  // {motion, density, register}
+
+  // Active shape identity — most recently selected voicing
+  var activeEntry  = phraseHistory.length ? phraseHistory[phraseHistory.length - 1] : null;
+  var activeSemis  = activeEntry ? activeEntry.semis  : null;
+  var activeLowest = activeEntry ? activeEntry.lowestOffset : null;
+  var activeBassPC = (context.bass && CHR.indexOf(context.bass) !== -1)
+    ? CHR.indexOf(context.bass) : null;
+
+  var ranked = filterShapes(cat, spread)
+    .map(function(shape) {
+      var isActive = activeSemis !== null
+        && shape.semis.join(',') === activeSemis.join(',')
+        && shape.lowestOffset === activeLowest;
+
+      var affinity = computeVoicingAffinity(activeSemis, activeLowest, activeBassPC, shape.semis, shape.lowestOffset);
+      var reasons  = affinity.reasons;
+      reasons.targetPull = targetScore(shape.semis, tgtSemis);
+
+      var score = shape.styleScore
+        + voiceLeadingScore(prevSemis, shape.semis)
+        + pedalScore(prevSemis, shape.semis)
+        + targetScore(shape.semis, tgtSemis)
+        + affinity.score;
+
+      var sortKey = isActive ? -Infinity
+        : Math.sign(score) * Math.pow(Math.abs(score), 1.35);
+
+      // explain = human-readable mirror of reasons — NOT used in scoring
+      var explain = {
+        sharedTones:    reasons.shapeMatch,                    // int: shared pitch classes
+        voiceLeading:   reasons.voiceLeading,                  // int: total semitone distance
+        bassMatch:      reasons.bassFit === 1,                 // bool: bass sits in this shape
+        targetAffinity: tgtSemis ? Math.round(
+          (function(){
+            var tpc = tgtSemis.map(function(s){ return (activeLowest+s)%12; });
+            var cpc = shape.semis.map(function(s){ return (shape.lowestOffset+s)%12; });
+            var n=0; tpc.forEach(function(p){ if(cpc.indexOf(p)!==-1) n++; }); return n;
+          })()
+        ) : 0
+      };
+      return { shape: shape, score: score, sortKey: sortKey, isActive: isActive, reasons: reasons, explain: explain };
+    })
+    .sort(function(a, b) { return a.sortKey - b.sortKey; });
+
+  // Assign tiers fresh per render — never stored on shared shape objects
+  ranked.forEach(function(item, i) {
+    if (item.isActive) {
+      item._tier = 'active';
+    } else if (!HAS_USER_SELECTED) {
+      item._tier = 'neutral';
+    } else {
+      // Exclude active shape from position count (it's always position 0)
+      var nonActiveCount = ranked.length - 1;
+      var pos = (i - 1) / nonActiveCount; // i-1 because active is always at 0
+      item._tier = pos < 0.2 ? 'strong' : pos < 0.6 ? 'mid' : 'weak';
+    }
+  });
+
+  return ranked;
+}
+
+// Category metadata
+var CATS = [
+  { id:'stable', label:'Stable', sub:'tertian',    cls:'ground'  },
+  { id:'color',  label:'Color',  sub:'density',    cls:'tension' },
+  { id:'open',   label:'Open',   sub:'sparse',     cls:'float'   }
+];
+
+// ── PHASE 2 — ROOT SCORING + CHORD NAMING ────────────────────────────────────
+//
+// For each note in the voicing as candidate root r:
+//   intervals = {(note - r) mod 12 for all notes}
+//   score = +5 if has 3rd (m3 or M3)
+//           +4 if has 7th (m7 or M7)
+//           -1 if no P5
+//           -max(intervals)
+// Best score → harmonic root.
+// If harmonic root ≠ lowest note → slash: HarmonicName/BassNote
+//
+// semis = ascending from 0 (normalized voicing)
+// poolRoot = pool harmonic root string (e.g. "C")
+// lowestOffset = pool offset of voicing's bottom note
+
+function scoreRoot(candidateNote, allNotes) {
+  var cIdx = CHR.indexOf(candidateNote);
+  var ivals = allNotes.map(function(n){
+    return (CHR.indexOf(n) - cIdx + 120) % 12;
+  }).filter(function(i){ return i > 0; });
+
+  var has = function(i){ return ivals.indexOf(i) !== -1; };
+  var score = 0;
+  if (has(3) || has(4)) score += 5;  // has a 3rd
+  if (has(10) || has(11)) score += 4; // has a 7th
+  if (!has(7)) score -= 1;            // no 5th
+  score -= Math.max.apply(null, ivals.concat([0])); // penalize wide spread
+  return score;
+}
+
+function qualityName(rootNote, allNotes) {
+  var rIdx = CHR.indexOf(rootNote);
+  var ivals = allNotes.map(function(n){
+    return (CHR.indexOf(n) - rIdx + 120) % 12;
+  }).filter(function(i){ return i > 0; }).sort(function(a,b){return a-b;});
+
+  var has = function(i){ return ivals.indexOf(i) !== -1; };
+  var M3=has(4), m3=has(3), b5=has(6), M7=has(11), m7=has(10),
+      M9=has(2), P11=has(5), M6=has(9);
+
+  if (m3 && !M3) {
+    if (m7) {
+      if (M6)          return 'm13';
+      if (M9 && P11)   return 'm11';
+      if (P11)         return 'm11';
+      if (M9)          return 'm9';
+      return 'm7';
+    }
+    if (M7)            return 'mM7';
+    if (M6 && M9)      return 'm6/9';
+    if (M6)            return 'm6';
+    if (M9 && P11)     return 'm(add9,add11)';
+    if (M9)            return 'm(add9)';
+    if (P11)           return 'm(add11)';
+    if (b5)            return 'dim';
+    return 'm';
+  }
+  if (M3 && !m3) {
+    if (M7) {
+      if (M9 && P11)   return 'maj11';
+      if (M9)          return 'maj9';
+      if (P11)         return 'maj7(add11)';
+      return 'maj7';
+    }
+    if (m7) {
+      if (M6)          return '13';
+      if (M9 && P11)   return '11';
+      if (P11)         return '11';
+      if (M9)          return '9';
+      return '7';
+    }
+    if (M6 && M9)      return '6/9';
+    if (M6)            return '6';
+    if (M9 && P11)     return 'add9(add11)';
+    if (M9)            return 'add9';
+    if (P11)           return 'add11';
+    return '';
+  }
+  if (P11 && !M3 && !m3) {
+    if (m7 && M6)      return '13sus4';
+    if (m7 && M9)      return '9sus4';
+    if (m7)            return '7sus4';
+    if (M9)            return 'sus2/4';
+    return 'sus4';
+  }
+  if (M9 && !M3 && !m3 && !P11) {
+    if (m7)            return '7sus2';
+    return 'sus2';
+  }
+  // Fallback: list intervals
+  var extNames = {2:'9',3:'b3',4:'3',5:'11',6:'b5',7:'5',8:'b6',9:'6',10:'b7',11:'7'};
+  var exts = ivals.map(function(i){ return extNames[i]||String(i); });
+  return exts.length ? '('+exts.join(' ')+')' : '';
+}
+
+function nameChord(bassNote, semis, poolRoot, lowestOffset) {
+  if (lowestOffset === undefined) lowestOffset = 0;
+
+  // Collect all notes in the voicing (unique)
+  var allNotes = [];
+  var seenN = {};
+  semis.forEach(function(s){
+    var n = tr(poolRoot, (lowestOffset + s) % 12);
+    if (!seenN[n]) { seenN[n]=true; allNotes.push(n); }
+  });
+  // Ensure bass note is in the set
+  if (!seenN[bassNote]) { allNotes.unshift(bassNote); seenN[bassNote]=true; }
+
+  // Score each note as potential harmonic root
+  var bestScore = -Infinity, bestRoot = allNotes[0];
+  allNotes.forEach(function(candidate) {
+    var s = scoreRoot(candidate, allNotes);
+    if (s > bestScore || (s === bestScore && CHR.indexOf(candidate) < CHR.indexOf(bestRoot))) {
+      bestScore = s; bestRoot = candidate;
+    }
+  });
+
+  var quality = qualityName(bestRoot, allNotes);
+  var harmonicName = bestRoot + quality;
+
+  // Slash notation if bass ≠ harmonic root
+  if (bassNote !== bestRoot) {
+    return harmonicName + '/' + bassNote;
+  }
+  return harmonicName;
+}
+
+function tensionLabel(t) {
+  if (t==='stable')  return {cls:'stable',  txt:'Stable'};
+  if (t==='tension') return {cls:'tension', txt:'Tension'};
+  return {cls:'motion', txt:'Motion'};
+}
+
+// Bass feel relative to pool root
+var FEEL = {
+  0: {feel:'Home',     dir:'Land',    tension:'stable'},
+  2: {feel:'Pull',     dir:'Forward', tension:'motion'},
+  3: {feel:'Lift',     dir:'Up',      tension:'motion'},
+  5: {feel:'Setup',    dir:'Prepare', tension:'motion'},
+  7: {feel:'Pull',     dir:'Forward', tension:'motion'},
+  10:{feel:'Resolve',  dir:'Anchor',  tension:'stable'}
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+var D = { root:'C', cat:'stable', spread:10, voicing:null, bass:null, mode:'explore', revealed:false };
+var M = { root:'C', cat:'stable', spread:10, voicing:null, bass:null };
+var correct=0, wrong=0, streak=0;
+var MAX_STREAK = 8;
+
+// Voicing history — context for voice-leading and pedal scoring
+// Last entry is the most recently selected voicing. Max 8 entries.
+var VOICING_HISTORY = [];
+var HAS_USER_SELECTED = false; // tiers activate after first voicing selection
+
+// Target state — optional destination voicing set explicitly via Motion tab.
+// Stable across interactions. Only updated when user adds a chord to a sequence.
+// Biases Drill palette ranking toward shapes that resolve smoothly to this target.
+var TARGET_STATE = {
+  voicing: null,   // {semis, lowestOffset}
+  root:    null,
+  bass:    null
+};
+
+// ── INTENT — single source of truth for evaluateShapes() inputs ───────────────
+// This is a READ-COORDINATION layer only. It does not replace D, M, or any
+// existing logic. It is the single object passed into evaluateShapes() so that
+// all ranking inputs come from one place.
+//
+// Write rules:
+//   INTENT.history    ← mirrors VOICING_HISTORY (append in selectVoicing)
+//   INTENT.target     ← mirrors TARGET_STATE.voicing (set in mAddChord)
+//   INTENT.voicing    ← mirrors selected shape semis+lowestOffset (selectVoicing)
+//   INTENT.bass       ← mirrors active bass note string (selectBass)
+//   INTENT.bassActive ← true once any bass note has been selected this session
+var INTENT = {
+  mode:       'explore',  // reserved for future intent-mode routing
+  voicing:    null,       // {semis, lowestOffset} — mirrors last selected shape
+  bass:       null,       // string | null — mirrors active bass note
+  bassActive: false,      // true once user has selected a bass note
+  history:    [],         // mirrors VOICING_HISTORY — [{semis, lowestOffset}, ...]
+  target:     null        // mirrors TARGET_STATE.voicing — {semis, lowestOffset} | null
+};
+
+// ── STAR / SAVE ───────────────────────────────────────────────────────────────
+var savedShapes = {};
+var savedPanelOpen = false;
+
+function savedKey(semis, root) {
+  return root+':'+semis.map(function(s){return s%12;}).sort(function(a,b){return a-b;}).join(',');
+}
+function loadSaved() {
+  try { var r=localStorage.getItem('reflex-saved'); savedShapes=r?JSON.parse(r):{}; } catch(e){savedShapes={};}
+}
+function persistSaved() {
+  try { localStorage.setItem('reflex-saved',JSON.stringify(savedShapes)); } catch(e){}
+}
+function updateSavedCount() {
+  var k=Object.keys(savedShapes);
+  document.getElementById('savedCount').textContent=k.length?'('+k.length+')':'';
+}
+function toggleStar(semis, root, cat, key, starBtn) {
+  if (savedShapes[key]) {
+    delete savedShapes[key]; starBtn.classList.remove('starred'); starBtn.title='Save shape';
+  } else {
+    savedShapes[key]={semis:semis,root:root,cat:cat}; starBtn.classList.add('starred'); starBtn.title='Remove from saved';
+  }
+  persistSaved(); updateSavedCount();
+  if (savedPanelOpen) renderSavedChips();
+}
+function toggleSaved() {
+  savedPanelOpen=!savedPanelOpen;
+  document.getElementById('savedPanel').classList.toggle('open',savedPanelOpen);
+  document.getElementById('savedArrow').textContent=savedPanelOpen?'▼':'▶';
+  if (savedPanelOpen) renderSavedChips();
+}
+function clearSaved() {
+  savedShapes={}; persistSaved(); updateSavedCount(); renderSavedChips(); renderPalette('d');
+}
+function renderSavedChips() {
+  var con=document.getElementById('savedChips');
+  var keys=Object.keys(savedShapes);
+  if (!keys.length) { con.innerHTML='<div class="saved-empty">No saved shapes yet — star a shape to save it</div>'; return; }
+  con.innerHTML='';
+  keys.forEach(function(key){
+    var e=savedShapes[key];
+    // Find the actual shape object from ALL_SHAPES so lowestOffset and metadata are correct
+    var tKey=savedKey(e.semis,e.root);
+    var actualShape=null;
+    ALL_SHAPES.forEach(function(s){ if(!actualShape&&savedKey(s.semis,e.root)===tKey) actualShape=s; });
+    // Fallback: reconstruct minimal shape object if not found
+    if(!actualShape){
+      actualShape={semis:e.semis,cat:e.cat,lowestOffset:0,rubOffsets:getRubOffsets(e.semis)};
+    }
+    var ci_s=clusterForShape(actualShape,e.root);
+    var showCluster=actualShape.cat==='color'&&ci_s.isCluster;
+    var showRub=!showCluster&&hasRub(actualShape.semis);
+    var glyph=showCluster?'<span class="cluster-glyph">≋</span>':showRub?'<span class="rub-glyph">〜</span>':'';
+    var chip=document.createElement('button');
+    chip.className='v-chip';
+    chip.innerHTML=noteSpans(actualShape,e.root)+glyph;
+    chip.onclick=(function(ent,shape){ return function(){
+      D.root=ent.root; D.cat=ent.cat;
+      document.querySelectorAll('#keyRow-d .key-btn').forEach(function(b){b.classList.toggle('active',b.dataset.note===ent.root);});
+      document.getElementById('hdrSub').textContent=ent.root+' minor hex';
+      document.querySelectorAll('#catRow-d .cat-btn').forEach(function(b){b.classList.remove('active','ground','float','tension','quartal');});
+      var cb=document.querySelector('#catRow-d .cat-btn[data-cat="'+ent.cat+'"]');
+      if(cb){cb.classList.add('active',ent.cat);}
+      var shapes=filterShapes(ent.cat, D.spread);
+      var matched=null;
+      shapes.forEach(function(s){ if(!matched&&savedKey(s.semis,ent.root)===savedKey(ent.semis,ent.root)) matched=s; });
+      if(matched){ selectVoicing(matched,'d'); } else { D.voicing=null; renderPalette('d'); renderHolding('d'); renderBass('d'); dResetResult(); renderRef(); }
+    };})(e, actualShape);
+    var lbl=document.createElement('div');
+    lbl.className='saved-chip-lbl';
+    lbl.textContent=e.root+' · '+e.cat;
+    var wrap=document.createElement('div');
+    wrap.className='saved-chip-wrap';
+    wrap.appendChild(chip); wrap.appendChild(lbl);
+    con.appendChild(wrap);
+  });
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── MODE ──────────────────────────────────────────────────────────────────────
+function setMode(mode, btn) {
+  D.mode=mode; D.bass=null; D.revealed=false;
+  document.querySelectorAll('.seg-btn.mode').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  var isGuess=mode==='guess';
+  document.getElementById('guessActions').style.display=isGuess?'flex':'none';
+  document.getElementById('streakRow').style.display=isGuess?'flex':'none';
+  document.getElementById('bassLabel-d').textContent=isGuess?'Move the bass — name it before you reveal':'Move the bass';
+  document.querySelectorAll('#bassGrid-d .bass-btn').forEach(function(b){b.classList.remove('selected','was-correct','was-wrong');});
+  dResetResult();
+}
+
+// ── ROOT ──────────────────────────────────────────────────────────────────────
+function setRoot(r, t) {
+  var st=t==='d'?D:M;
+  st.root=r; st.voicing=null; st.bass=null;
+  document.getElementById('hdrSub').textContent=r+' minor hex';
+  document.querySelectorAll('#keyRow-'+t+' .key-btn').forEach(function(b){b.classList.toggle('active',b.dataset.note===r);});
+  renderCatRow(t); renderPalette(t); renderHolding(t); renderBass(t);
+  if(t==='d'){dResetResult();renderRef();}
+  if(t==='m'){mUpdatePreview();mUpdateCtrl();}
+}
+
+// ── CATEGORY ──────────────────────────────────────────────────────────────────
+function setCat(cat, btn, t) {
+  var st=t==='d'?D:M;
+  st.cat=cat; st.voicing=null; st.bass=null;
+  document.querySelectorAll('#catRow-'+t+' .cat-btn').forEach(function(b){b.classList.remove('active','ground','float','tension','quartal');});
+  btn.classList.add('active',cat);
+  renderPalette(t); renderHolding(t); renderBass(t);
+  if(t==='d'){dResetResult();renderRef();}
+  if(t==='m'){mUpdatePreview();mUpdateCtrl();}
+}
+
+// ── SPREAD ────────────────────────────────────────────────────────────────────
+function setSpread(val, t) {
+  var st=t==='d'?D:M;
+  st.spread=val; st.voicing=null; st.bass=null;
+  var label = val >= 10 ? 'all' : val+'st';
+  document.getElementById('spreadVal-'+t).textContent = label;
+  renderCatRow(t);
+  renderPalette(t); renderHolding(t); renderBass(t);
+  if(t==='d'){dResetResult();renderRef();}
+  if(t==='m'){mUpdatePreview();mUpdateCtrl();}
+}
+
+// ── VOICING ───────────────────────────────────────────────────────────────────
+function selectVoicing(shape, t) {
+  var st=t==='d'?D:M;
+  // Bind directly to the exact shape object — no index lookup, no root recompute
+  st.voicing={shape:shape};
+  // Bass persists across shape changes — it is a voicing modifier, not a reset trigger
+  renderHolding(t);
+  if(t==='d'){
+    if(D.bass) dApplyBass(); else dResetResult();
+    renderRef();
+  }
+  if(t==='m'){mUpdatePreview();mUpdateCtrl();}
+  // Activate tiering on first selection
+  HAS_USER_SELECTED = true;
+  // Push to history for voice-leading/pedal context (cap at 8)
+  VOICING_HISTORY.push({semis:shape.semis.slice(), lowestOffset:shape.lowestOffset});
+  if(VOICING_HISTORY.length > 8) VOICING_HISTORY.shift();
+  // Mirror into INTENT — evaluateShapes() reads exclusively from here
+  INTENT.voicing = {semis:shape.semis.slice(), lowestOffset:shape.lowestOffset};
+  INTENT.history = VOICING_HISTORY.slice();
+  // renderBass after INTENT is updated so it reads correct bassActive state
+  renderBass(t);
+  // Re-render palette with updated ranking — active chip matched by shape identity
+  renderPalette(t);
+}
+
+// ── BASS ──────────────────────────────────────────────────────────────────────
+function selectBass(bassNote, btn, t) {
+  var st=t==='d'?D:M;
+  if(!st.voicing) return;
+  // Toggle: tapping the currently active bass note turns it OFF
+  var isCurrentlyActive = (st.bass === bassNote);
+  if (isCurrentlyActive) {
+    // Turn off — clear both st and D explicitly, preserve INTENT.bass value
+    st.bass = null;
+    if(t==='d') D.bass = null;
+    INTENT.bassActive = false;
+    if(t==='d') { D.revealed = false; dResetResult(); }
+    if(t==='m') { mUpdatePreview(); mUpdateCtrl(); }
+  } else {
+    // Turn on (or switch to a different note)
+    st.bass = bassNote;
+    if(t==='d') D.bass = bassNote;
+    INTENT.bass = bassNote;
+    INTENT.bassActive = true;
+    if(t==='d') { D.revealed = false; dApplyBass(); }
+    if(t==='m') { mUpdatePreview(); mUpdateCtrl(); }
+  }
+  renderPalette(t);
+  renderBass(t);
+}
+
+// ── DRILL ─────────────────────────────────────────────────────────────────────
+function dApplyBass() {
+  var shape=D.voicing.shape;
+  var semis=shape.semis;
+  var cat=shape.cat;
+  var rhNotes=shapeNotes(shape, D.root);
+  var chord=nameChord(D.bass,semis,D.root,shape.lowestOffset);
+  var off=semisFromTo(D.root,D.bass);
+  var fd=FEEL[off]||{feel:'—',dir:'—',tension:'motion'};
+  var tl=tensionLabel(fd.tension);
+  var isGuess=D.mode==='guess';
+  var span=shape.span;
+  var spreadLabel=span<=5?'Tight':span<=8?'Mid':'Open';
+
+  document.getElementById('hint-d').textContent=isGuess?'Name it out loud → then reveal':'Chord:';
+  var ce=document.getElementById('chord-d');
+  ce.textContent=chord; ce.className='res-chord '+cat+(isGuess?' blurred':'');
+  var fe=document.getElementById('feel-d');
+  fe.textContent=fd.feel+'  ·  '+fd.dir; fe.className='res-feel'+(isGuess?' blurred-sm':'');
+  var ne=document.getElementById('notes-d');
+  ne.textContent=D.bass+'  |  '+rhNotes.join('  '); ne.className='res-notes'+(isGuess?' blurred-sm':'');
+  var te=document.getElementById('tension-d');
+  te.textContent=tl.txt; te.className='res-tension '+tl.cls+(isGuess?' blurred-sm':''); te.style.display='inline-block';
+  var rc=document.getElementById('rescat-d');
+  rc.textContent=cat+' · '+spreadLabel+' ('+span+' semi)'; rc.className='res-cat'+(isGuess?' blurred-sm':'');
+  if(isGuess){
+    document.getElementById('btnReveal').style.display='block';
+    document.getElementById('btnGot').style.display='none';
+    document.getElementById('btnMiss').style.display='none';
+  }
+}
+
+function dResetResult() {
+  var isGuess=D.mode==='guess', hasV=!!D.voicing;
+  document.getElementById('hint-d').textContent=hasV?(isGuess?'Move the bass — name it first':'Move the bass'):'Pick a shape, then a bass note';
+  var ce=document.getElementById('chord-d');
+  ce.textContent='—'; ce.className='res-chord';
+  document.getElementById('feel-d').textContent=''; document.getElementById('feel-d').className='res-feel';
+  document.getElementById('notes-d').textContent=''; document.getElementById('notes-d').className='res-notes';
+  document.getElementById('tension-d').style.display='none';
+  document.getElementById('rescat-d').textContent='';
+  if(isGuess){
+    document.getElementById('btnReveal').style.display='none';
+    document.getElementById('btnGot').style.display='none';
+    document.getElementById('btnMiss').style.display='none';
+  }
+  D.revealed=false;
+}
+
+function doReveal() {
+  if(!D.bass||D.revealed) return;
+  D.revealed=true;
+  document.getElementById('chord-d').classList.remove('blurred');
+  ['feel-d','notes-d','tension-d','rescat-d'].forEach(function(id){document.getElementById(id).classList.remove('blurred-sm');});
+  document.getElementById('hint-d').textContent='Were you right?';
+  document.getElementById('btnReveal').style.display='none';
+  document.getElementById('btnGot').style.display='block';
+  document.getElementById('btnMiss').style.display='block';
+}
+
+function doGot() {
+  correct++; streak++;
+  document.getElementById('scC').textContent=correct;
+  document.getElementById('scS').textContent=streak;
+  document.getElementById('chord-d').className='res-chord correct';
+  document.getElementById('hint-d').textContent='✓ Locked — move the bass';
+  document.getElementById('btnGot').style.display='none';
+  document.getElementById('btnMiss').style.display='none';
+  document.querySelectorAll('#bassGrid-d .bass-btn').forEach(function(b){if(b.dataset.note===D.bass)b.classList.add('was-correct');});
+  renderStreak();
+}
+
+function doMiss() {
+  wrong++; streak=0;
+  document.getElementById('scW').textContent=wrong;
+  document.getElementById('scS').textContent=streak;
+  document.getElementById('chord-d').className='res-chord wrong';
+  document.getElementById('hint-d').textContent='✗ Say it — lock it in';
+  document.getElementById('btnGot').style.display='none';
+  document.getElementById('btnMiss').style.display='none';
+  document.querySelectorAll('#bassGrid-d .bass-btn').forEach(function(b){if(b.dataset.note===D.bass)b.classList.add('was-wrong');});
+  renderStreak();
+}
+
+function toggleRef() {
+  var p=document.getElementById('refPanel'); p.classList.toggle('open');
+  document.getElementById('refArrow').textContent=p.classList.contains('open')?'▼':'▶';
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+// Get actual note names for a shape given the pool root.
+// shape.semis are ascending intervals from shape.lowestOffset.
+// Note[i] = tr(root, shape.lowestOffset + shape.semis[i])
+function shapeNotes(shape, root) {
+  var notes = []; var seen = {};
+  shape.semis.forEach(function(s) {
+    var n = tr(root, (shape.lowestOffset + s) % 12);
+    if (!seen[n]) { seen[n] = true; notes.push(n); }
+  });
+  return notes;
+}
+
+// Get the pool-root-relative offset of each note for functional/rub classification
+function noteRootOffset(shape, root, noteName) {
+  return semisFromTo(root, noteName) % 12;
+}
+
+// shape = full shape object; root = pool root string
+function noteSpans(shape, root) {
+  var rubOffsets = shape.rubOffsets || {};
+  var cat        = shape.cat;
+  var notes      = shapeNotes(shape, root);
+  var ci         = clusterForShape(shape, root); // fresh render-time cluster, keyed by note name
+  return notes.map(function(n, i) {
+    var rootOff  = semisFromTo(root, n) % 12;
+    var voiceOff = (semisFromTo(root, n) - shape.lowestOffset + 120) % 12;
+    var isRub     = rubOffsets[voiceOff] !== undefined;
+    var inCluster = ci.clusterNoteSet[n] !== undefined;
+    var isFn      = (rootOff === 3 || rootOff === 10);
+    var cls;
+    if (ci.isCluster && inCluster) cls = 'n-cluster';
+    else if (isRub)                cls = 'n-rub';
+    else if (cat === 'open')        cls = 'n-flt';
+    else if (isFn)                 cls = 'n-fn';
+    else                           cls = 'n-def';
+    return (i>0?'<span style="color:#3a3a46;margin:0 1px"> </span>':'')+'<span class="'+cls+'">'+n+'</span>';
+  }).join('');
+}
+
+function renderKeyRow(t) {
+  var st=t==='d'?D:M, row=document.getElementById('keyRow-'+t);
+  row.innerHTML='';
+  CHR.forEach(function(n){
+    var btn=document.createElement('button');
+    btn.className='key-btn'+(n===st.root?' active':'');
+    btn.textContent=n; btn.dataset.note=n;
+    btn.onclick=function(){setRoot(n,t);}; row.appendChild(btn);
+  });
+}
+
+function renderCatRow(t) {
+  var st=t==='d'?D:M;
+  var row=document.getElementById('catRow-'+t);
+  row.innerHTML='';
+  CATS.forEach(function(c){
+    var shapes=filterShapes(c.id, st.spread);
+    var btn=document.createElement('button');
+    btn.className='cat-btn'+(st.cat===c.id?' active '+c.cls:'');
+    btn.dataset.cat=c.id;
+    btn.innerHTML=c.label+'<span class="cat-count">'+shapes.length+' shapes</span>';
+    btn.onclick=(function(cat,b){return function(){setCat(cat,b,t);};})(c.id,btn);
+    row.appendChild(btn);
+  });
+}
+
+function renderPalette(t) {
+  var st=t==='d'?D:M, con=document.getElementById('palette-'+t);
+  con.innerHTML='';
+  // INTENT is the single source of truth for all ranking inputs.
+  // cat and spread remain per-tab (from st) as they are UI filter controls, not memory state.
+  var ranked=evaluateShapes({cat:st.cat, spread:st.spread, history:INTENT.history, bass:INTENT.bass});
+  if(!ranked.length){
+    var em=document.createElement('div');
+    em.className='palette-empty';
+    em.textContent='No shapes in this spread range';
+    con.appendChild(em); return;
+  }
+  // ── VISUAL GRAMMAR: derive visualRole from score proximity to best shape ──────
+  // Uses item.score directly (lower = better). Active shape excluded from anchor.
+  // bestScore anchored to best NON-ACTIVE chip — active shape's -Infinity sortKey
+  // must never distort the clustering window.
+  // Thresholds are intent-aware — tighten as user commits voicing → bass.
+  // Before first selection: all chips are CONTEXT — no false hierarchy imposed.
+  var bestNonActive = ranked.find(function(i){ return !i.isActive; });
+  var bestScore = bestNonActive ? bestNonActive.score : 0;
+
+  function getVisualRole(item) {
+    if (!HAS_USER_SELECTED) return 'vr-context';
+    if (item.isActive)      return 'vr-context'; // active chip styled separately via .active class
+    var PRIMARY_DELTA, CONTEXT_DELTA;
+    if (!INTENT.voicing) {
+      PRIMARY_DELTA = 3.0;
+      CONTEXT_DELTA = 6.0;
+    } else if (!INTENT.bassActive) {
+      PRIMARY_DELTA = 1.2;
+      CONTEXT_DELTA = 3.0;
+    } else {
+      PRIMARY_DELTA = 2.0;
+      CONTEXT_DELTA = 4.5;
+    }
+    var delta = item.score - bestScore;
+    if (delta <= PRIMARY_DELTA) return 'vr-primary';
+    if (delta <= CONTEXT_DELTA) return 'vr-context';
+    return 'vr-background';
+  }
+
+  ranked.forEach(function(item, idx){
+    var shape=item.shape, tier=item._tier;
+    var role = getVisualRole(item);
+    var isActive = item.isActive;
+
+    var ci_p        = clusterForShape(shape, st.root);
+    var showCluster = shape.cat === 'color' && ci_p.isCluster;
+    // Glyphs shown only on primary and context chips — background chips suppress them via CSS
+    var showRub     = !showCluster && hasRub(shape.semis);
+
+    var chip = document.createElement('button');
+    // Apply tier class (kept for reference) + single visualRole class
+    chip.className = 'v-chip tier-' + tier + ' ' + role;
+    chip.dataset.idx = idx;
+
+    var glyph = showCluster ? '<span class="cluster-glyph">≋</span>'
+              : showRub     ? '<span class="rub-glyph">〜</span>'
+              : '';
+    chip.innerHTML = noteSpans(shape, st.root) + glyph;
+
+    var activeKey = st.voicing ? savedKey(st.voicing.shape.semis, st.root) : null;
+    if (activeKey && savedKey(shape.semis, st.root) === activeKey) chip.classList.add('active', st.cat);
+    chip.onclick = (function(s){ return function(){ selectVoicing(s, t); }; })(shape);
+
+    // Explain badge + tooltip: only built for primary chips (CSS also hides on others)
+    var ex = item.explain;
+    var tipParts = [];
+    var dotHtml = '';
+    if (HAS_USER_SELECTED && !isActive && role === 'vr-primary' && ex) {
+      if (ex.sharedTones > 1)    { dotHtml += '<span class="explain-dot hi">' + ex.sharedTones + 't</span>'; tipParts.push(ex.sharedTones + ' shared tones'); }
+      if (ex.voiceLeading <= 3)  { dotHtml += '<span class="explain-dot hi">↑</span>'; tipParts.push('smooth voice-leading'); }
+      if (ex.bassMatch)          { dotHtml += '<span class="explain-dot bass">B</span>'; tipParts.push('bass fits'); }
+      if (ex.targetAffinity > 1) { dotHtml += '<span class="explain-dot tgt">→</span>'; tipParts.push('near target'); }
+      if (tipParts.length) chip.title = tipParts.join(' · ');
+    }
+
+    if (t === 'd') {
+      var wrap = document.createElement('div');
+      wrap.className = 'v-chip-wrap';
+      var key = savedKey(shape.semis, st.root);
+      var isStarred = savedShapes[key] !== undefined;
+      var starBtn = document.createElement('button');
+      // Star is visually receded (hidden until hover via CSS) — never competes with role signal
+      starBtn.className = 'star-btn' + (isStarred ? ' starred' : '');
+      starBtn.textContent = '★';
+      starBtn.title = isStarred ? 'Remove from saved' : 'Save shape';
+      starBtn.onclick = (function(s,r,c,k,sb){ return function(e){ e.stopPropagation(); toggleStar(s,r,c,k,sb); }; })(shape.semis, st.root, st.cat, key, starBtn);
+      wrap.appendChild(chip); wrap.appendChild(starBtn);
+      if (dotHtml) { var badge = document.createElement('div'); badge.className = 'explain-badge'; badge.innerHTML = dotHtml; wrap.appendChild(badge); }
+      con.appendChild(wrap);
+    } else {
+      con.appendChild(chip);
+    }
+  });
+}
+
+function renderHolding(t) {
+  var st=t==='d'?D:M, el=document.getElementById('holdNotes-'+t);
+  if(!st.voicing){el.innerHTML='<span class="h-empty">no shape selected</span>';return;}
+  var shape=st.voicing.shape;
+  var rubOffsets=shape.rubOffsets||{};
+  var cat=shape.cat;
+  var notes=shapeNotes(shape, st.root);
+  var ci_h=clusterForShape(shape, st.root);
+  el.innerHTML=notes.map(function(n,i){
+    var rootOff=semisFromTo(st.root,n)%12;
+    var voiceOff=(semisFromTo(st.root,n)-shape.lowestOffset+120)%12;
+    var isRub=rubOffsets[voiceOff]!==undefined;
+    var inCluster=ci_h.clusterNoteSet[n]!==undefined;
+    var isFn=(rootOff===3||rootOff===10);
+    var cls;
+    if(ci_h.isCluster&&inCluster) cls='cluster';
+    else if(isRub)                cls='rub';
+    else if(cat==='open')          cls='flt';
+    else if(isFn)                 cls='fn';
+    else                          cls='';
+    var dim=(!isRub&&!inCluster&&!isFn&&cat!=='open')?' style="opacity:0.55"':'';
+    return (i>0?'<span class="h-plus">+</span>':'')+'<span class="h-chip'+(cls?' '+cls:'')+'"'+dim+'>'+n+'</span>';
+  }).join('');
+}
+
+function renderBass(t) {
+  var st=t==='d'?D:M;
+  var pool=POOL.map(function(s){return tr(st.root,s);});
+  var grid=document.getElementById('bassGrid-'+t);
+  grid.innerHTML='';
+  pool.forEach(function(note){
+    var btn=document.createElement('button');
+    // Highlight only when st.bass matches — st.bass is null when toggled off
+    var isSelected = st.voicing && st.bass === note;
+    btn.className='bass-btn'+(!st.voicing?' off':isSelected?' selected':'');
+    btn.textContent=note; btn.dataset.note=note;
+    btn.onclick=(function(n,b){return function(){selectBass(n,b,t);};})(note,btn);
+    grid.appendChild(btn);
+  });
+}
+
+function renderRef() {
+  var table=document.getElementById('refTable');
+  if(!D.voicing){table.innerHTML='<thead><tr><th>Select a shape to see all outcomes</th></tr></thead>';return;}
+  var shape=D.voicing.shape;
+  var semis=shape.semis;
+  var rubOffsets=shape.rubOffsets||{};
+  var pool=POOL.map(function(s){return tr(D.root,s);});
+  var rh=shapeNotes(shape, D.root);
+  var rows=pool.map(function(bassNote){
+    var off=semisFromTo(D.root,bassNote);
+    var fd=FEEL[off]||{feel:'—',dir:'—',tension:'motion'};
+    var chord=nameChord(bassNote,semis,D.root,shape.lowestOffset);
+    var tl=tensionLabel(fd.tension);
+    var notesHtml=[bassNote].concat(rh).map(function(n){
+      var voiceOff=(semisFromTo(D.root,n)-shape.lowestOffset+120)%12;
+      var isR=rubOffsets[voiceOff]!==undefined;
+      return '<span'+(isR?' class="td-rub"':'')+'>'+n+'</span>';
+    });
+    return '<tr><td class="td-bass">'+bassNote+'</td><td class="td-chord">'+chord+'</td><td class="td-feel">'+fd.feel+'</td><td class="td-dir">'+fd.dir+'</td><td class="td-ten '+tl.cls+'">'+tl.txt+'</td><td class="td-notes">'+notesHtml[0]+'&nbsp;|&nbsp;'+notesHtml.slice(1).join('&nbsp;')+'</td></tr>';
+  }).join('');
+  table.innerHTML='<thead><tr><th>Bass</th><th>Chord</th><th>Feel</th><th>Dir</th><th>Tension</th><th>Notes</th></tr></thead><tbody>'+rows+'</tbody>';
+}
+
+function renderStreak() {
+  var bar=document.getElementById('streakDots'); bar.innerHTML='';
+  for(var i=0;i<MAX_STREAK;i++){
+    var d=document.createElement('div');
+    d.className='sdot'+(i<streak?' on':''); bar.appendChild(d);
+  }
+}
+
+// ── MOTION ────────────────────────────────────────────────────────────────────
+var motionSeq=[], undoStack=[];
+var MAX_SEQ=8;
+var FUNC_OFFSETS_SET = new Set([3,10]);
+
+function classifyNotes(entry, prev) {
+  if(!prev){
+    return entry.rhNotes.map(function(n){
+      var off=semisFromTo(entry.root,n)%12;
+      return FUNC_OFFSETS_SET.has(off)?'functional':'moved';
+    });
+  }
+  var prevSet={};
+  prev.rhNotes.forEach(function(n){prevSet[n]=true;});
+  var topNote=entry.rhNotes[entry.rhNotes.length-1];
+  var topPedal=!!prevSet[topNote];
+  return entry.rhNotes.map(function(n){
+    var off=semisFromTo(entry.root,n)%12;
+    if(FUNC_OFFSETS_SET.has(off)) return 'functional';
+    if(!prevSet[n]) return 'moved';
+    if(n===topNote&&topPedal) return 'pedal-primary';
+    if(topPedal) return 'pedal-secondary';
+    return 'survivor';
+  });
+}
+
+function resolvedPedal(entry, prev) {
+  if(!prev) return null;
+  var prevTop=prev.rhNotes[prev.rhNotes.length-1];
+  var cur={};
+  entry.rhNotes.forEach(function(n){cur[n]=true;});
+  return cur[prevTop]?null:prevTop;
+}
+
+function noteIntervalLabel(n, root) {
+  var s=semisFromTo(root,n)%12;
+  return ({0:'1',2:'9',3:'b3',5:'4',7:'5',10:'b7',9:'6'})[s]||String(s);
+}
+
+function mUpdatePreview() {
+  var el=document.getElementById('motionPreview');
+  if(!M.voicing||!M.bass){
+    el.innerHTML='<span class="preview-chord empty">Pick shape + bass</span><div class="preview-meta"></div>';
+    return;
+  }
+  var shape=M.voicing.shape;
+  var chord=nameChord(M.bass,shape.semis,M.root,shape.lowestOffset);
+  var rh=shapeNotes(shape,M.root);
+  var off=semisFromTo(M.root,M.bass);
+  var fd=FEEL[off]||{feel:'—',dir:'—',tension:'motion'};
+  var tl=tensionLabel(fd.tension);
+  el.innerHTML='<span class="preview-chord">'+chord+'</span><div class="preview-meta"><span class="preview-tag '+tl.cls+'">'+tl.txt+'</span><span class="preview-tag notes">'+rh.length+'-note</span><span class="preview-tag notes">top: '+rh[rh.length-1]+'</span></div>';
+}
+
+function mAddChord() {
+  if(!M.voicing||!M.bass||motionSeq.length>=MAX_SEQ) return;
+  var shape=M.voicing.shape;
+  var rh=shapeNotes(shape,M.root);
+  var off=semisFromTo(M.root,M.bass);
+  var fd=FEEL[off]||{feel:'—',dir:'—'};
+  motionSeq.push({
+    chord:nameChord(M.bass,shape.semis,M.root,shape.lowestOffset),
+    bass:M.bass, rhNotes:rh, root:M.root, feel:fd.feel, dir:fd.dir
+  });
+  // Set as target — biases Drill palette toward shapes that resolve here
+  TARGET_STATE.voicing = {semis: shape.semis.slice(), lowestOffset: shape.lowestOffset};
+  TARGET_STATE.root    = M.root;
+  TARGET_STATE.bass    = M.bass;
+  // Mirror into INTENT
+  INTENT.target = {semis: shape.semis.slice(), lowestOffset: shape.lowestOffset};
+  undoStack=[];
+  mRenderSeq(); mUpdateCtrl();
+}
+
+function mUndo(){if(!motionSeq.length)return;undoStack.push(motionSeq.pop());mRenderSeq();mUpdateCtrl();}
+function mRedo(){if(!undoStack.length)return;motionSeq.push(undoStack.pop());mRenderSeq();mUpdateCtrl();}
+function mClear(){motionSeq=[];undoStack=[];mRenderSeq();mUpdateCtrl();}
+
+function mUpdateCtrl() {
+  document.getElementById('motionAddBtn').disabled=!(M.voicing&&M.bass&&motionSeq.length<MAX_SEQ);
+  document.getElementById('motionUndoBtn').disabled=motionSeq.length===0;
+  document.getElementById('motionRedoBtn').disabled=undoStack.length===0;
+}
+
+function mRenderSeq() {
+  var con=document.getElementById('motionSeq');
+  if(!motionSeq.length){
+    con.innerHTML='<div class="motion-chord-card"><div class="motion-chord-head"><span class="motion-chord-name empty">No chords yet</span><span class="motion-chord-feel">Pick shape + bass to begin</span></div></div>';
+    return;
+  }
+  function ts(bg,col){return 'font-family:\'DM Mono\',monospace;font-size:9px;padding:2px 7px;border-radius:3px;background:'+bg+';color:'+col;}
+  con.innerHTML=motionSeq.map(function(entry,i){
+    var prev=i>0?motionSeq[i-1]:null;
+    var classes=classifyNotes(entry,prev);
+    var resolved=resolvedPedal(entry,prev);
+    var bassChip='<div class="mn bass"><span>'+entry.bass+'</span><span class="mn-num">bass</span></div>';
+    var pipe='<span class="pipe-sep">|</span>';
+    var resolvedChip=resolved?'<div class="mn pedal-resolved"><span>'+resolved+'</span><span class="mn-pedal-arc">↗ resolved</span></div>':'';
+    var rhChips=entry.rhNotes.map(function(n,ni){
+      var cls=classes[ni];
+      var lbl=noteIntervalLabel(n,entry.root);
+      var sub='';
+      if(cls==='pedal-primary') sub='<span class="mn-pedal-arc">pedal ↓</span>';
+      else if(cls==='pedal-secondary') sub='<span class="mn-pedal-arc">inner ↓</span>';
+      else if(cls==='survivor') sub='<span class="mn-num">'+lbl+'→'+lbl+'</span>';
+      else sub='<span class="mn-num">'+lbl+'</span>';
+      return '<div class="mn '+cls+'">'+n+sub+'</div>';
+    }).join('');
+    var fnN=entry.rhNotes.filter(function(_,ni){return classes[ni]==='functional';});
+    var ppN=entry.rhNotes.filter(function(_,ni){return classes[ni]==='pedal-primary';});
+    var psN=entry.rhNotes.filter(function(_,ni){return classes[ni]==='pedal-secondary';});
+    var svN=entry.rhNotes.filter(function(_,ni){return classes[ni]==='survivor';});
+    var tags=[
+      fnN.length?'<span style="'+ts('rgba(126,184,164,0.1)','#7eb8a4')+'">'+fnN.join(' ')+' functional</span>':'',
+      ppN.length?'<span style="'+ts('rgba(176,126,184,0.18)','#b07eb8')+'">'+ppN.join(' ')+' pedal</span>':'',
+      psN.length?'<span style="'+ts('rgba(176,126,184,0.07)','rgba(176,126,184,0.7)')+'">'+psN.join(' ')+' inner pedal</span>':'',
+      svN.length?'<span style="'+ts('#222229','#52526a')+'">'+svN.join(' ')+' common</span>':'',
+      resolved?'<span style="'+ts('rgba(176,126,184,0.04)','rgba(176,126,184,0.4)')+'">'+resolved+' resolved</span>':'',
+    ].filter(Boolean).join('');
+    var arrowRow=i<motionSeq.length-1?'<div class="motion-arrow-row">↓</div>':'';
+    return '<div class="motion-chord-card"><div class="motion-chord-head"><span class="motion-chord-name">'+entry.chord+'</span><span class="motion-chord-feel">'+entry.feel+' · '+entry.dir+'</span></div><div class="motion-notes-row">'+bassChip+pipe+resolvedChip+rhChips+'</div>'+(tags?'<div style="padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap">'+tags+'</div>':'')+'</div>'+arrowRow;
+  }).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadSaved();
+['d','m'].forEach(function(t){ renderKeyRow(t); renderCatRow(t); renderPalette(t); renderHolding(t); renderBass(t); });
+renderRef(); renderStreak(); mRenderSeq(); mUpdateCtrl(); updateSavedCount();
+</script>
+
+</body>
+</html>
